@@ -2,7 +2,7 @@
 #include "string.h"
 #include <string>
 #include <iostream>
-extern "C"__declspec(dllexport) bool AVG32_match(std::string fileName)
+extern "C" __declspec(dllexport) bool AVG32_match(std::string fileName)
 {
     //std::string filenameStr = fileName;
     bool endsWithKOE = fileName.substr(fileName.length() - 4) == ".KOE";
@@ -16,7 +16,7 @@ extern "C" __declspec(dllexport)  int AVG32_KOE_extract_resource(std::string fil
 	return 0;
 }
 
-extern "C" __declspec(dllexport) struct plugin_infomation AVG32_plugin_infomation = 
+__declspec(dllexport) struct plugin_infomation AVG32_plugin_infomation = 
 {
     "Visual Art's",
     "AVG32/16M/TYPE_D",
