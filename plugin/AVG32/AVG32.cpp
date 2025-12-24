@@ -2,6 +2,7 @@
 #include "string.h"
 #include <string>
 #include <iostream>
+#include <fstream>
 extern "C" __declspec(dllexport) bool AVG32_match(std::string fileName)
 {
     // std::string filenameStr = fileName;
@@ -23,7 +24,7 @@ extern "C" __declspec(dllexport) int AVG32_KOE_extract_directory(const char *dir
     return PLUGIN_SUCCESS;
 }
 // KOE释放资源函数
-extern "C" __declspec(dllexport) void AVG32_KOE_release()
+extern "C" __declspec(dllexport) void AVG32_KOE_release(std::ifstream fin)
 {
     std::cout << "[AVG32] 释放 KOE 资源" << std::endl;
 }
@@ -32,21 +33,11 @@ extern "C" __declspec(dllexport) int AVG32_KOE_save_resource(const char *fileNam
     std::cout << "[AVG32] 保存资源到: " << fileName << std::endl;
     return PLUGIN_SUCCESS;
 }
-/*
-__declspec(dllexport) struct plugin_infomation AVG32_plugin_infomation =
-    {
-        "Visual Art's",
-        "AVG32/16M/TYPE_D",
-        ".POT .CGM SEEN.TXT .KOE",
-        "0.1.0",
-        "小沙盒工作室",
-        "2025.12.23",
-        ""};
-        */
 // KOE操作结构体
 struct plugin_ext_operation AVG32_KOE_operation = {
     AVG32_match,                 /* match */
-    AVG32_KOE_extract_directory, /* extract_directory */
+    NULL,
+    // AVG32_KOE_extract_directory, /* extract_directory */
     AVG32_KOE_extract_resource,  /* extract_resource */
     AVG32_KOE_save_resource,     /* save_resource */
     AVG32_KOE_release            /* release */
@@ -70,7 +61,7 @@ extern "C" __declspec(dllexport) int AVG32_register_plugin(struct plugin_registe
     return 0;
 }
 // ==================== 插件信息获取函数 ====================
-extern "C" __declspec(dllexport) void AVG32_show_plugin_info(struct plugin_information *info)
+extern "C" __declspec(dllexport) void show_plugin_info(struct plugin_information *info)
 {
     if (!info)
         return;

@@ -76,6 +76,12 @@ target("avg32")
     set_targetdir("bin/plugin") 
     add_includedirs("include")
     add_files("plugin/AVG32/AVG32.cpp")
+target("yu_ris")
+    set_kind("shared")
+    set_targetdir("bin/plugin") 
+    add_includedirs("include")
+    add_files("plugin/YU-RIS/YU-RIS.cpp","plugin_common.cpp")
+
 --
 -- If you want to known more usage about xmake, please see https://xmake.io
 --

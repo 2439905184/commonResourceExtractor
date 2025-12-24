@@ -16,6 +16,18 @@
 #define PLUGIN_EMATCH         4    /* 不支持的封包文件 */
 #define PLUGIN_EMEM           5    /* 内存分配失败 */
 
+#define FILE_MATCH_SUCCESS 0;  /* 文件数据结构匹配成功 */
+#define FILE_MATCH_FAILED  -1;
+
+/* 属性字段定义 */
+#define PLUGIN_ATTRIBUTE_LEVEL_UNKNOWN	0x00000000	/* 未定义 */
+#define PLUGIN_ATTRIBUTE_LEVEL_DEVELOP	0x00000001	/* 功能不完善，尚在开发中 */
+#define PLUGIN_ATTRIBUTE_LEVEL_UNSTABLE	0x00000002	/* 功能虽然完善，但是不稳定 */
+#define PLUGIN_ATTRIBUTE_LEVEL_STABLE		0x00000003	/* 功能完善且稳定 */
+#define PLUGIN_ATTRIBUTE_SUPPORT64		0x40000000	/* 支持64位操作 */
+#define PLUGIN_ATTRIBUTE_MT_SAFE			0x80000000	/* 多线程安全 */
+#define PLUGIN_ATTRIBUTE_PRELOAD			0x01000000	/* 支持资源预读 */
+
 struct plugin_information{
 	const char *copyright;	/* 封包系统的版权描述信息 */
 	const char *system;	/* 封包系统的描述信息 */
@@ -28,10 +40,10 @@ struct plugin_information{
 struct plugin_ext_operation
 {
 	bool (*match)(std::string fileName);  						 /* 是否支持该封包 */
-	int (*extract_directory)(const char *directory);         /* 提取directory数据 */
+	int (*extract_directory)(std::string dirName);         /* 提取directory数据 */
     int (*extract_resource)(std::string fileName);           /* 提取资源文件数据 */
     int (*save_resource)(const char *fileName);              /* 保存资源数据 */
-    void (*release)();                                       /* 释放相关资源 */
+    void (*release)(std::ifstream fin);                                       /* 释放相关资源 */
 };
 struct plugin_register_callback
 {
