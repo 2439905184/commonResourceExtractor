@@ -1,3 +1,5 @@
 *.exe
 *.dll
 bin/test.KOE
+.xmake/
+build/

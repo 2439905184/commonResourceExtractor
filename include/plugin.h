@@ -2,12 +2,21 @@
 #define PLUGIN_H
 #include <string>
 
-#define plugin_ext_flag_pkg 1 //封包型
-#define plugin_ext_flag_res 2 //资源型
-#define plugin_ext_flag_dir 3 //含目录
-#define plugin_ext_flag_recursion 4 //资源递归处理
+// 标志位定义
+#define PLUGIN_EXT_FLAG_PKG       0x00000001    /* 封包型 */
+#define PLUGIN_EXT_FLAG_RES       0x00000002    /* 资源型 */
+#define PLUGIN_EXT_FLAG_DIR       0x00020000    /* 含目录 */
+#define PLUGIN_EXT_FLAG_RECURSION 0x00800000    /* 资源递归处理 */
 
-struct plugin_infomation{
+// 错误码
+#define PLUGIN_SUCCESS        0
+#define PLUGIN_EOPEN          1    /* 初始化失败 */
+#define PLUGIN_EREAD          2    /* 读操作失败 */
+#define PLUGIN_EWRITE         3    /* 写操作失败 */
+#define PLUGIN_EMATCH         4    /* 不支持的封包文件 */
+#define PLUGIN_EMEM           5    /* 内存分配失败 */
+
+struct plugin_information{
 	const char *copyright;	/* 封包系统的版权描述信息 */
 	const char *system;	/* 封包系统的描述信息 */
 	const char *package;	/* 封包扩展名 */
@@ -18,33 +27,26 @@ struct plugin_infomation{
 };
 struct plugin_ext_operation
 {
-	bool match(char *fileName);
-	int extract_directory(char *directory);
-	int extract_resource(char *fileName);
+	bool (*match)(std::string fileName);  						 /* 是否支持该封包 */
+	int (*extract_directory)(const char *directory);         /* 提取directory数据 */
+    int (*extract_resource)(std::string fileName);           /* 提取资源文件数据 */
+    int (*save_resource)(const char *fileName);              /* 保存资源数据 */
+    void (*release)();                                       /* 释放相关资源 */
 };
 struct plugin_register_callback
 {
-	struct plugin *plugin;
-	int add_extension(struct plugin,char *extension,struct plugin_ext_operation * operation,long flags);
+	struct plugin *plugin; 
+	int (*add_extension)(struct plugin *plugin, 
+                        const char *extension, 
+                        const char *replace_extension,
+                        struct plugin_ext_operation *operation, 
+                        unsigned long flags);
 };
-//bool match(char *fileName);
+// 主程序调用的函数声明
 bool match(std::string fileName);
 bool search_plugins(std::string fileName);
+
+// 插件必须导出的函数声明
+typedef int (__cdecl *register_plugin_t)(struct plugin_register_callback *callback);
+typedef void (__cdecl *show_plugin_info_t)(struct plugin_information *info);
 #endif
-// #define CUI_EPARA			1	/* 参数错误 */
-// #define CUI_EOPEN			2	/* 初始化失败 */
-// #define CUI_EREAD			3	/* 读操作失败 */
-// #define CUI_EWRITE			4	/* 写操作失败 */
-// #define CUI_ESEEK			5	/* 定位操作失败 */
-// #define CUI_EREADVEC		6
-// #define CUI_EWRITEVEC		7
-// #define CUI_EMATCH			8	/* 不支持的封包文件 */
-// #define CUI_EMEM			9	/* 内存分配失败 */
-// #define CUI_EUNCOMPR		10	/* 解压缩失败 */
-// #define CUI_ECOMPR			11	/* 压缩失败 */
-// #define CUI_ELEN			12
-// #define CUI_ECREATE			13
-// #define CUI_ELOC			14
-// #define CUI_EREADONLY		15
-// #define CUI_EREADVECONLY	16
-// #define CUI_EIMPACT			17	/* 发生错误,但继续提取 */

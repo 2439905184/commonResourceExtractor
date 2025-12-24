@@ -1,0 +1,34 @@
+#include <windows.h>
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     0,1,1,0     // 文件版本号 (major, minor, patch, build)
+PRODUCTVERSION  0,1,1,0     // 产品版本号
+FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+FILEFLAGS 0x1L
+#else
+FILEFLAGS 0x0L
+#endif
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"    // 语言和字符集 (简体中文)
+        BEGIN
+            VALUE "CompanyName", "小沙盒工作室"
+            VALUE "FileDescription", "Your Application Description"
+            VALUE "FileVersion", "0.1.1.0"
+            VALUE "InternalName", "通用游戏资源提取工具"
+            VALUE "LegalCopyright", "Copyright © 2025"
+            VALUE "OriginalFilename", "main.exe"
+            VALUE "ProductName", "通用游戏资源提取工具"
+            VALUE "ProductVersion", "0.1.1.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200  // 简体中文
+    END
+END
