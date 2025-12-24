@@ -71,6 +71,10 @@ target("commonResourceExtractor")
     if is_plat("windows") then
         add_links("kernel32")
     end
+target("myDatPackerMain")
+    set_kind("binary")
+    set_targetdir("bin")
+    add_files("mydat_main.cpp","mydat_package_format.cpp")
 target("avg32")
     set_kind("shared")
     set_targetdir("bin/plugin") 
