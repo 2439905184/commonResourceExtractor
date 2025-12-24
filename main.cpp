@@ -52,17 +52,17 @@ static void search_plugins_and_show_info(const string& pluginDir) {
 }
 int main(int argc, char *argv[]) {
     if(argc == 1) {
-        cout << "用法: commonResourceExtractor.exe [参数]" << endl;
-        cout << "用法: commonResourceExtractor.exe --list 显示所有已安装插件信息" << endl;
-        cout << "用法: commonResourceExtractor.exe --version 显示版本信息" << endl;
-        cout << "用法: commonResourceExtractor.exe -V 显示版本信息" << endl;
-        cout << "用法: commonResourceExtractor.exe -f 指定要转换的单个文件" << endl;
-        cout << "用法: commonResourceExtractor.exe -p 指定要批量转换的目录" << endl;
-        cout << "用法: commonResourceExtractor.exe -o 指定输出的目录（默认output）" << endl;
-        cout << "用法: commonResourceExtractor.exe --verbose是否开启详细输出" << endl;
-        cout << "commonResourceExtractor.exe -f [fileName]" << endl;
-        cout << "commonResourceExtractor.exe -f [fileName] -o [outputDirectory]" << endl;
-        cout << "commonResourceExtractor.exe -p [dirName] -o [outputDirectory] --verbose" << endl;
+        cout << "用法: commonResourceExtractor [参数]" << endl;
+        cout << "用法: commonResourceExtractor --list 显示所有已安装插件信息" << endl;
+        cout << "用法: commonResourceExtractor --version 显示版本信息" << endl;
+        cout << "用法: commonResourceExtractor -V 显示版本信息" << endl;
+        cout << "用法: commonResourceExtractor -f 指定要转换的单个文件" << endl;
+        cout << "用法: commonResourceExtractor -p 指定要批量转换的目录" << endl;
+        cout << "用法: commonResourceExtractor -o 指定输出的目录（默认output）" << endl;
+        cout << "用法: commonResourceExtractor --verbose是否开启详细输出" << endl;
+        cout << "commonResourceExtractor -f [fileName]" << endl;
+        cout << "commonResourceExtractor -f [fileName] -o [outputDirectory]" << endl;
+        cout << "commonResourceExtractor -p [dirName] -o [outputDirectory] --verbose" << endl;
         return 1;
     }
     
