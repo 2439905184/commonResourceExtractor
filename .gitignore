@@ -1,6 +1,6 @@
 *.exe
 *.dll
-bin/test.KOE
-.xmake/
+bin/
 build/
+.xmake/
 version.o
