@@ -1,0 +1,25 @@
+// version.h.in - 模板文件
+#pragma once
+
+// 从 xmake 配置中获取的值
+#define PROJECT_NAME        "@PROJECT_NAME@"
+#define PROJECT_VERSION     "@PROJECT_VERSION@"
+#define PROJECT_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define PROJECT_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define PROJECT_VERSION_PATCH @PROJECT_VERSION_PATCH@
+#define PROJECT_DESCRIPTION "@PROJECT_DESCRIPTION@"
+#define PROJECT_COMPANY     "@PROJECT_COMPANY@"
+#define PROJECT_COPYRIGHT   "@PROJECT_COPYRIGHT@"
+
+// 构建信息
+#define BUILD_DATE          "@BUILD_DATE@"
+#define BUILD_TIME          "@BUILD_TIME@"
+#define BUILD_TIMESTAMP     "@BUILD_TIMESTAMP@"
+#define BUILD_TYPE          "@BUILD_TYPE@"
+#define BUILD_PLATFORM      "@BUILD_PLATFORM@"
+#define BUILD_ARCH          "@BUILD_ARCH@"
+
+// Git 信息（如果可用）
+#define GIT_COMMIT          "@GIT_COMMIT@"
+#define GIT_BRANCH          "@GIT_BRANCH@"
+#define GIT_TAG             "@GIT_TAG@"

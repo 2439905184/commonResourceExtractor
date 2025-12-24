@@ -1,9 +1,124 @@
+set_project("commonResourceExtractor")
+set_version("0.2.1")  -- 这会自动设置 version 变量
+
+-- 设置其他配置变量
+set_configvar("project_name", "commonResourceExtractor")
+set_configvar("description", "commonResourceExtractor")
+set_configvar("company", "littlesandbox")
+set_configvar("copyright", "Copyright  2025 littlesandbox")
+
+-- 解析版本号
+local version = get_config("version") or "1.0.0"
+local major, minor, patch = version:match("(%d+)%.(%d+)%.(%d+)")
+set_configvar("version_major", major or "1")
+set_configvar("version_minor", minor or "0")
+set_configvar("version_patch", patch or "0")
+
 add_rules("mode.debug", "mode.release")
 
 target("commonResourceExtractor")
     set_kind("binary")
+     on_config(function (target)
+        -- 生成 version.h
+        local version_dir = path.join(target:autogendir(), "include")
+        local version_file = path.join(version_dir, "version.h")
+        
+        local version_content = string.format([[
+#pragma once
+
+// 项目信息
+#define PROJECT_NAME        "commonResourceExtractor"
+#define PROJECT_VERSION     "%s"
+#define PROJECT_VERSION_MAJOR %d
+#define PROJECT_VERSION_MINOR %d
+#define PROJECT_VERSION_PATCH %d
+#define PROJECT_DESCRIPTION "通用游戏资源提取工具"
+#define PROJECT_COMPANY     "小沙盒工作室"
+#define PROJECT_COPYRIGHT   "Copyright © 2025 小沙盒工作室"
+
+// 构建信息
+#define BUILD_DATE          "%s"
+#define BUILD_TIME          "%s"
+#define BUILD_TYPE          "%s"
+
+// 使用说明：
+// 在代码中包含此头文件： #include "version.h"
+// 然后可以使用 PROJECT_VERSION, BUILD_DATE 等宏
+]],
+            version,
+            tonumber(major) or 0,
+            tonumber(minor) or 2,
+            tonumber(patch) or 1,
+            os.date("%Y-%m-%d"),
+            os.date("%H:%M:%S"),
+            get_config("mode") or "release"
+        )
+        
+        -- 确保目录存在并写入文件
+        os.mkdir(version_dir)
+        io.writefile(version_file, version_content)
+        
+        -- 添加到包含目录
+        target:add("includedirs", version_dir)
+        
+        -- 生成 version.rc（Windows 资源文件）
+        if is_plat("windows") then
+            local rc_file = path.join(target:autogendir(), "version.rc")
+            local rc_content = string.format([[
+#include <windows.h>
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     %d,%d,%d,0
+PRODUCTVERSION  %d,%d,%d,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+#ifdef _DEBUG
+FILEFLAGS       VS_FF_DEBUG
+#else
+FILEFLAGS       0x0L
+#endif
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName",        "小沙盒工作室\0"
+            VALUE "FileDescription",    "通用游戏资源提取工具\0"
+            VALUE "FileVersion",        "%s\0"
+            VALUE "LegalCopyright",     "Copyright © 2025 小沙盒工作室\0"
+            VALUE "OriginalFilename",   "commonResourceExtractor.exe\0"
+            VALUE "ProductName",        "Common Resource Extractor\0"
+            VALUE "ProductVersion",     "%s\0"
+        END
+    END
+    
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END
+]],
+                tonumber(major) or 0,
+                tonumber(minor) or 2,
+                tonumber(patch) or 0,
+                tonumber(major) or 1,
+                tonumber(minor) or 0,
+                tonumber(patch) or 0,
+                version,
+                version
+            )
+            
+            io.writefile(rc_file, rc_content)
+            target:add("files", rc_file)
+        end
+    end)
+    -- 添加源文件
+    add_files("main.cpp", "plugin.cpp")
     set_targetdir("bin") 
-    add_files("./*.cpp")
+    --add_files("version.rc")
 target("avg32")
     set_kind("shared")
     set_targetdir("bin/plugin") 
