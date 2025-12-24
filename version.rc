@@ -18,12 +18,12 @@ BEGIN
         BLOCK "080404b0"    // 语言和字符集 (简体中文)
         BEGIN
             VALUE "CompanyName", "小沙盒工作室"
-            VALUE "FileDescription", "Your Application Description"
+            VALUE "FileDescription", "commonRsourceExtractor"
             VALUE "FileVersion", "0.1.1.0"
-            VALUE "InternalName", "通用游戏资源提取工具"
-            VALUE "LegalCopyright", "Copyright © 2025"
+            VALUE "InternalName", "commonRsourceExtractor"
+            VALUE "LegalCopyright", "Copyright 2025"
             VALUE "OriginalFilename", "main.exe"
-            VALUE "ProductName", "通用游戏资源提取工具"
+            VALUE "ProductName", "commonRsourceExtractor"
             VALUE "ProductVersion", "0.1.1.0"
         END
     END
