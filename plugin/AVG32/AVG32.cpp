@@ -37,12 +37,15 @@ extern "C" __declspec(dllexport) int AVG32_KOE_save_resource(const char *fileNam
 struct plugin_ext_operation AVG32_KOE_operation = {
     AVG32_match,                 /* match */
     NULL,
+    NULL,
+    NULL,
+    NULL
     // AVG32_KOE_extract_directory, /* extract_directory */
-    AVG32_KOE_extract_resource,  /* extract_resource */
-    AVG32_KOE_save_resource,     /* save_resource */
-    AVG32_KOE_release            /* release */
+    // AVG32_KOE_extract_resource,  /* extract_resource */
+    // AVG32_KOE_save_resource,     /* save_resource */
+    // AVG32_KOE_release            /* release */
 };
-extern "C" __declspec(dllexport) int AVG32_register_plugin(struct plugin_register_callback *callback)
+extern "C" __declspec(dllexport) int register_plugin(struct plugin_register_callback *callback)
 {
     if (!callback || !callback->add_extension)
     {

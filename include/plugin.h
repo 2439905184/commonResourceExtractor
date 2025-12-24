@@ -1,7 +1,7 @@
 #ifndef PLUGIN_H
 #define PLUGIN_H
 #include <string>
-
+#include <Windows.h>
 // 标志位定义
 #define PLUGIN_EXT_FLAG_PKG       0x00000001    /* 封包型 */
 #define PLUGIN_EXT_FLAG_RES       0x00000002    /* 资源型 */
@@ -41,7 +41,7 @@ struct plugin_ext_operation
 {
 	bool (*match)(std::string fileName);  						 /* 是否支持该封包 */
 	int (*extract_directory)(std::string dirName);         /* 提取directory数据 */
-    int (*extract_resource)(std::string fileName);           /* 提取资源文件数据 */
+    int (*extract_resource)(std::string package_path,std::string output_dir);           /* 提取资源文件数据 */
     int (*save_resource)(const char *fileName);              /* 保存资源数据 */
     void (*release)(std::ifstream fin);                                       /* 释放相关资源 */
 };
@@ -54,8 +54,37 @@ struct plugin_register_callback
                         struct plugin_ext_operation *operation, 
                         unsigned long flags);
 };
+// 扩展名信息结构
+struct ExtensionInfo {
+    std::string extension;
+    std::string replace_extension;
+    plugin_ext_operation* operation;
+    unsigned long flags;
+    HMODULE plugin_handle;
+};
+
+class PluginManager
+{
+    public:
+    // 添加扩展名
+    static int add_extension(struct plugin* plugin, 
+                            const char* extension, 
+                            const char* replace_extension,
+                            struct plugin_ext_operation* operation, 
+                            unsigned long flags);
+    
+    // 搜索并加载插件
+    static bool search_plugins(std::string& fileName);
+    // 提取单个封包文件
+    static bool extract_file(std::string packagePath, std::string outputDir, ExtensionInfo& info);
+    // 匹配文件
+    static ExtensionInfo match_file(std::string& fileName);
+    // 卸载所有插件
+    static void unload_all_plugins();
+};
 // 主程序调用的函数声明
-bool match(std::string fileName);
+//bool match(std::string fileName);
+ExtensionInfo match(std::string fileName);
 bool search_plugins(std::string fileName);
 
 // 插件必须导出的函数声明

@@ -692,7 +692,8 @@ void YU_RIS_ypf_release(std::ifstream fin)
 static plugin_ext_operation YU_RIS_ypf_operation = {
 	YU_RIS_ypf_match,					/* match */
 	YU_RIS_ypf_extract_directory,		/* extract_directory */
-	YU_RIS_ypf_extract_resource,		/* extract_resource */
+	NULL,
+	// YU_RIS_ypf_extract_resource,		/* extract_resource */
 	NULL,
 	// YU_RIS_ypf_release
 };
@@ -1045,13 +1046,13 @@ extern "C" __declspec(dllexport) int AVG32_KOE_save_resource(const char *fileNam
     std::cout << "[AVG32] 保存资源到: " << fileName << std::endl;
     return PLUGIN_SUCCESS;
 }
-extern "C" __declspec(dllexport) int YU_RIS_register_plugin(struct plugin_register_callback *callback)
+extern "C" __declspec(dllexport) int register_plugin(struct plugin_register_callback *callback)
 {
     if (!callback || !callback->add_extension)
     {
         return -1;
     }
-    std::cout << "[AVG32] 注册插件..." << std::endl;
+    std::cout << "[YU_RIS] 注册插件..." << std::endl;
     if (callback->add_extension(callback->plugin,
                                 ".ypf",NULL,&YU_RIS_ypf_operation,PLUGIN_EXT_FLAG_PKG | PLUGIN_EXT_FLAG_DIR))
         return -1;

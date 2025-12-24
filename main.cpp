@@ -128,11 +128,16 @@ int main(int argc, char *argv[]) {
         }
         
         if (hasFile) {
-            cout << "文件模式: " << fileName << " 输出到: " << outputDir << endl;
-            
-            if (match(fileName)) {
-                cout << "文件处理成功!" << endl;
-            } else {
+            cout << "文件: " << fileName << " 输出到: " << outputDir << endl;
+            ExtensionInfo info = match(fileName);
+            cout << "[debug]ExtensionInfo变量：" << endl;
+            if(info.plugin_handle)
+            {
+                cout << "main.cpp135:文件匹配成功!" << endl;
+                PluginManager pluginManager;
+                pluginManager.extract_file(fileName, outputDir,info);
+            }
+             else {
                 cout << "文件处理失败或无匹配插件!" << endl;
             }
         } else if (hasPath) {
