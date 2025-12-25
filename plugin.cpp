@@ -183,6 +183,19 @@ bool PluginManager::extract_directory(std::string& packagePath, std::string& out
     if (info.operation->extract_directory)
     {
         cout << "plugin.cpp:261->extract_directory()->开始提取资源..." << endl;
+        // 修复后：处理所有文件
+        for (const auto &entry : fs::directory_iterator(packagePath))
+        {
+            if (entry.is_regular_file())
+            {
+                std::string ext = entry.path().extension().string();
+                // 统一转为小写扩展名进行匹配（处理大小写问题）
+                std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+                std::cout << "[debug]找到封包文件: " << entry.path() << std::endl;
+                info.operation->extract_directory(entry.path().string(), outputDir);
+            }
+        }
+
         int result = info.operation->extract_directory(packagePath, outputDir);
         if (result == PLUGIN_SUCCESS)
         {

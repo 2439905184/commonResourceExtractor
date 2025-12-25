@@ -59,7 +59,7 @@ static int MYDAT_pck_extract_directory(std::string packageFile,std::string outpu
     PackageFormat::Extractor extractor;
     if (!std::filesystem::exists(packageFile) || !std::filesystem::is_regular_file(packageFile))
     {
-        std::string message = "目录不存在或不是有效目录: " + packageFile + "" + outputDir;
+        std::string message = ".pck路径不存在或不是有效.pck文件: " + packageFile + "" + outputDir;
         rang_print(CMD_ERROR,message);
         // std::cerr << CMD_ERROR << "目录不存在或不是有效目录: " << pluginDir << CMD_RESET << endl;
         return PLUGIN_EOPEN;

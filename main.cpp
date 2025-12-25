@@ -166,10 +166,11 @@ int main(int argc, char *argv[]) {
             else
             {
                 cout << CMD_DEBUG << "[debug]main.cpp:文件与插件匹配成功!" << CMD_RESET << endl;
-                for(auto& file : Global::toProcessPackageFiles)
-                {
-                    pluginManager.extract_directory(file, outputDir, *info);
-                }
+                pluginManager.extract_directory(pathDir, outputDir, *info);
+                // for(auto& file : Global::toProcessPackageFiles)
+                // {
+                //     pluginManager.extract_directory(file, outputDir, *info);
+                // }
             }
         }
     } catch (const CLI::ParseError &e) {
