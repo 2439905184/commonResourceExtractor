@@ -71,7 +71,6 @@ ExtensionInfo* match2(std::string fileName)
                  cout << CMD_DEBUG << "[debug]插件 " << each.plugin_name << " 匹配失败，继续检查下一个插件" << CMD_RESET << endl;
                  // 继续检查下一个插件，不返回
             }
-            return &each;
         }
         else
         {
@@ -241,13 +240,14 @@ bool PluginManager::extract_file(std::string& packagePath, std::string& outputDi
         int result = info.operation->extract_resource(packagePath, outputDir);
         if (result == PLUGIN_SUCCESS)
         {
-            rang_print(CMD_SUCCESS,"资源提取成功");
+            rang_print(CMD_SUCCESS,"plugin.cpp:250->资源提取成功");
             // cout << "资源提取成功" << endl;
             return true;
         }
         else
         {
-            rang_print(CMD_ERROR,"资源提取失败，错误码" + result);
+            rang_print(CMD_ERROR,"plugin.cpp:250->资源提取失败，错误码");
+            cout << result << endl;
             // cerr << "资源提取失败，错误码: " << result << endl;
             return false;
         }
@@ -262,17 +262,17 @@ bool PluginManager::extract_directory(std::string& packagePath, std::string& out
 {
     if (info.operation->extract_directory)
     {
-        cout << "开始提取资源..." << endl;
+        cout << "plugin.cpp:261->extract_directory()->开始提取资源..." << endl;
         int result = info.operation->extract_directory(packagePath, outputDir);
         if (result == PLUGIN_SUCCESS)
         {
-            rang_print(CMD_SUCCESS,"资源提取成功");
+             rang_print(CMD_SUCCESS,"plugin.cpp:269->资源提取成功");
             // cout << "资源提取成功" << endl;
             return true;
         }
         else
         {
-            rang_print(CMD_ERROR,"资源提取失败，错误码" + result);
+            rang_print(CMD_ERROR,"plugin.cpp:275->资源提取失败，错误码" + result);
             // cerr << "资源提取失败，错误码: " << result << endl;
             return false;
         }

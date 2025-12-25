@@ -20,14 +20,14 @@ extern "C" __declspec(dllexport) int AVG32_KOE_extract_resource(std::string file
 {
     // std::cout << "此函数未实现 " << std::endl;
     // std::cout << "[AVG32] 保存资源到: " << fileName << std::endl;
-    return PLUGIN_SUCCESS;
+    return PLUGIN_EWRITE;
 }
 
 extern "C" __declspec(dllexport) int AVG32_KOE_extract_directory(std::string packageDir, std::string outputDir)
 {
     // std::cout << "此函数未实现 " << std::endl;
     // std::cout << "[AVG32] 开始提取 KOE 目录: " << directory << std::endl;
-    return PLUGIN_SUCCESS;
+    return PLUGIN_EWRITE;
 }
 // KOE释放资源函数
 extern "C" __declspec(dllexport) void AVG32_KOE_release(std::ifstream fin)

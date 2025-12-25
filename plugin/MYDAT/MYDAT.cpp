@@ -10,18 +10,28 @@
 #include "../../include/mydat_package_format.h"
 static bool MYDAT_pck_match(std::string& fileName)
 {
-    char magic[4];
     std::ifstream fin(fileName,std::ios::in | std::ios::binary);
-    fin.read(magic,4);
-    if(strcmp(magic,"PACK") == 0)
+    if (!fin.is_open())
     {
-        fin.close();
-        return true;
+        std::cerr << "无法打开文件: " << fileName << std::endl;
+        return false;
     }
-    else{
+    char magic[5] = {0}; // 多分配1个字节用于null终止符
+    fin.read(magic,4);
+      
+    if (!fin) {
+        std::cerr << "读取文件失败: " << fileName << std::endl;
         fin.close();
         return false;
     }
+    bool result = (memcmp(magic, "PACK", 4) == 0);
+    fin.close();
+    std::cout << "MYDAT.cpp:29->[debug][MYDAT] 文件头: ";
+    for (int i = 0; i < 4; i++) {
+        std::cout << std::hex << (int)(unsigned char)magic[i] << " ";
+    }
+    std::cout << "匹配结果: " << result << std::endl;
+    return result;
 }
 // package_path:封包文件 output_dir:输出目录
 static int MYDAT_pck_extract_resource(std::string packagePath,std::string outputDir)
