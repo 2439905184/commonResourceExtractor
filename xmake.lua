@@ -66,7 +66,9 @@ target("commonResourceExtractor")
     -- 添加版本文件规则
     add_rules("version.files")
     -- 添加源文件
-    add_files("main.cpp", "plugin.cpp","rang_print.cpp")
+    add_files("main.cpp", "plugin.cpp","rang_print.cpp","Global.cpp")
+    -- add_linkdirs("bin/plugin")
+    -- add_links("avg32","yu_ris","mydat")
     -- Windows 特定设置
     if is_plat("windows") then
         --[[PSAPI（Process Status API）是Windows提供的一个API，用于获取进程状态信息。在获取进程模块信息（如枚举进程加载的模块）时，我们需要使用PSAPI中的函数，例如EnumProcessModules、GetModuleFileNameEx等。这些函数在psapi.h中声明，并需要链接psapi.lib库。

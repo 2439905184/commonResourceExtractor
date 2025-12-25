@@ -53,18 +53,19 @@ static int MYDAT_pck_extract_resource(std::string packagePath,std::string output
         return PLUGIN_SUCCESS;   
     }
 }
-static int MYDAT_pck_extract_directory(std::string packageDir,std::string outputDir)
+// 本质上是在封包目录里对每一个封包文件进行解包
+static int MYDAT_pck_extract_directory(std::string packageFile,std::string outputDir)
 {
     PackageFormat::Extractor extractor;
-    if (!std::filesystem::exists(packageDir) || !std::filesystem::is_directory(packageDir))
+    if (!std::filesystem::exists(packageFile) || !std::filesystem::is_regular_file(packageFile))
     {
-        std::string message = "目录不存在或不是有效目录: " + packageDir + "" + outputDir;
+        std::string message = "目录不存在或不是有效目录: " + packageFile + "" + outputDir;
         rang_print(CMD_ERROR,message);
         // std::cerr << CMD_ERROR << "目录不存在或不是有效目录: " << pluginDir << CMD_RESET << endl;
         return PLUGIN_EOPEN;
     }
     else{
-        if (!extractor.openPackage(packageDir))
+        if (!extractor.openPackage(packageFile))
         {
             std::cerr << "Error: " << extractor.getLastError() << std::endl;
             return PLUGIN_EOPEN;

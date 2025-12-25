@@ -6,6 +6,7 @@
 #include "string.h"
 #include "include/plugin.h"
 #include "include/CLI11.hpp"
+#include "include/global.h"
 #include "version.h"
 
 using namespace std;
@@ -164,9 +165,11 @@ int main(int argc, char *argv[]) {
             }
             else
             {
-                // HMODULE plugin_handle = info->plugin_handle;
                 cout << CMD_DEBUG << "[debug]main.cpp:文件与插件匹配成功!" << CMD_RESET << endl;
-                pluginManager.extract_directory(pathDir, outputDir, *info);
+                for(auto& file : Global::toProcessPackageFiles)
+                {
+                    pluginManager.extract_directory(file, outputDir, *info);
+                }
             }
         }
     } catch (const CLI::ParseError &e) {
