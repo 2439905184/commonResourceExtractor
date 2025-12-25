@@ -1,9 +1,10 @@
 #include "../../include/plugin.h"
+#include "../../include/plugin_error.h"
 #include "string.h"
 #include <string>
 #include <iostream>
 #include <fstream>
-extern "C" __declspec(dllexport) bool AVG32_match(std::string fileName)
+extern "C" __declspec(dllexport) bool AVG32_match(std::string &fileName)
 {
     // std::string filenameStr = fileName;
     bool endsWithKOE = fileName.substr(fileName.length() - 4) == ".KOE";

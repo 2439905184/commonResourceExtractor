@@ -4,9 +4,10 @@
 #include <string>
 #include <string.h>
 #include "../../include/plugin.h"
+#include "../../include/plugin_error.h"
 #include "../../include/mydat_package_format.h"
 
-static bool MYDAT_pck_match(std::string fileName)
+static bool MYDAT_pck_match(std::string& fileName)
 {
     char magic[4];
     std::ifstream fin(fileName,std::ios::in | std::ios::binary);
@@ -26,12 +27,15 @@ static int MYDAT_pck_extract_resource(std::string package_path,std::string outpu
     if (!extractor.openPackage(package_path)) 
     {
         std::cerr << "Error: " << extractor.getLastError() << std::endl;
-        return 1;
+        return PLUGIN_EOPEN;
     }
     
     if (!extractor.extractAll(output_dir)) {
         std::cerr << "Error: " << extractor.getLastError() << std::endl;
-        return 1;
+        return  PLUGIN_EWRITE;
+    }
+    else{
+        return PLUGIN_SUCCESS;   
     }
     
     extractor.close();

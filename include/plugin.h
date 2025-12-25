@@ -8,14 +8,6 @@
 #define PLUGIN_EXT_FLAG_DIR       0x00020000    /* 含目录 */
 #define PLUGIN_EXT_FLAG_RECURSION 0x00800000    /* 资源递归处理 */
 
-// 错误码
-#define PLUGIN_SUCCESS        0
-#define PLUGIN_EOPEN          1    /* 初始化失败 */
-#define PLUGIN_EREAD          2    /* 读操作失败 */
-#define PLUGIN_EWRITE         3    /* 写操作失败 */
-#define PLUGIN_EMATCH         4    /* 不支持的封包文件 */
-#define PLUGIN_EMEM           5    /* 内存分配失败 */
-
 #define FILE_MATCH_SUCCESS 0;  /* 文件数据结构匹配成功 */
 #define FILE_MATCH_FAILED  -1;
 
@@ -39,7 +31,7 @@ struct plugin_information{
 };
 struct plugin_ext_operation
 {
-	bool (*match)(std::string fileName);  						 /* 是否支持该封包 */
+	bool (*match)(std::string& fileName);  						 /* 是否支持该封包 */
 	int (*extract_directory)(std::string dirName);         /* 提取directory数据 */
     int (*extract_resource)(std::string package_path,std::string output_dir);           /* 提取资源文件数据 */
     int (*save_resource)(const char *fileName);              /* 保存资源数据 */
@@ -76,7 +68,7 @@ class PluginManager
     // 搜索并加载插件
     static bool search_plugins(std::string& fileName);
     // 提取单个封包文件
-    static bool extract_file(std::string packagePath, std::string outputDir, ExtensionInfo& info);
+    static bool extract_file(std::string& packagePath, std::string& outputDir, ExtensionInfo& info);
     // 匹配文件
     static ExtensionInfo match_file(std::string& fileName);
     // 卸载所有插件

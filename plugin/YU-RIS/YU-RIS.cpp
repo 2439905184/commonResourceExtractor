@@ -690,7 +690,8 @@ void YU_RIS_ypf_release(std::ifstream fin)
 
 /* 封包处理回调函数集合 */
 static plugin_ext_operation YU_RIS_ypf_operation = {
-	YU_RIS_ypf_match,					/* match */
+	NULL,
+	// YU_RIS_ypf_match,					/* match */
 	YU_RIS_ypf_extract_directory,		/* extract_directory */
 	NULL,
 	// YU_RIS_ypf_extract_resource,		/* extract_resource */
@@ -720,7 +721,7 @@ static plugin_ext_operation YU_RIS_ypf_operation = {
 
 	return 0;	
 }*/
-static bool YU_RIS_ymv_match(std::string fileName)
+static bool YU_RIS_ymv_match(std::string &fileName)
 {
     s8 magic[4];
     std::ifstream fin(fileName,std::ios::in | std::ios::binary);
@@ -852,7 +853,7 @@ static plugin_ext_operation YU_RIS_ymv_operation = {
 
 	return 0;	
 }*/
-static bool YU_RIS_ybn_match(std::string fileName)
+static bool YU_RIS_ybn_match(std::string &fileName)
 {
     s8 magic[4];
     std::ifstream fin(fileName,std::ios::in | std::ios::binary);
@@ -1018,33 +1019,6 @@ static void __ystb_decode(ystb_header_t *ystb, DWORD ystb_length, BYTE *dec_tbl)
 	enc_len = ystb->data2_length;
 	for (i = 0; i < enc_len; i++)
 		enc[i] ^= dec_tbl[i & 3];
-}
-
-extern "C" __declspec(dllexport) bool AVG32_match(std::string fileName)
-{
-    // std::string filenameStr = fileName;
-}
-/* 封包资源提取函数 */
-extern "C" __declspec(dllexport) int AVG32_KOE_extract_resource(std::string fileName)
-{
-    std::cout << "[AVG32] 保存资源到: " << fileName << std::endl;
-    return PLUGIN_SUCCESS;
-}
-
-extern "C" __declspec(dllexport) int AVG32_KOE_extract_directory(const char *directory)
-{
-    std::cout << "[AVG32] 开始提取 KOE 目录: " << directory << std::endl;
-    return PLUGIN_SUCCESS;
-}
-// KOE释放资源函数
-extern "C" __declspec(dllexport) void AVG32_KOE_release()
-{
-    std::cout << "[AVG32] 释放 KOE 资源" << std::endl;
-}
-extern "C" __declspec(dllexport) int AVG32_KOE_save_resource(const char *fileName)
-{
-    std::cout << "[AVG32] 保存资源到: " << fileName << std::endl;
-    return PLUGIN_SUCCESS;
 }
 extern "C" __declspec(dllexport) int register_plugin(struct plugin_register_callback *callback)
 {

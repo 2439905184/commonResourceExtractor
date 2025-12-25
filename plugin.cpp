@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cctype>
 #include "include/plugin.h"
+#include "include/plugin_error.h"
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -132,7 +133,7 @@ bool PluginManager::search_plugins(std::string &fileName)
     return found;
 }
 // 提取单个封包文件
-bool PluginManager::extract_file(std::string packagePath, std::string outputDir, ExtensionInfo &info)
+bool PluginManager::extract_file(std::string& packagePath, std::string& outputDir, ExtensionInfo &info)
 {
     if (info.operation->extract_resource)
     {
@@ -191,7 +192,7 @@ ExtensionInfo PluginManager::match_file(std::string &fileName)
         // 调用匹配函数
         if (info.operation && info.operation->match)
         {
-            if (info.operation->match(fileName.c_str()))
+            if (info.operation->match(fileName))
             {
                 cout << "plugin.cpp:文件匹配成功: " << fileName << endl;
                 HMODULE plugin = info.plugin_handle;
@@ -224,7 +225,7 @@ ExtensionInfo PluginManager::match_file(std::string &fileName)
         ExtensionInfo &info = pair.second;
         if (info.operation && info.operation->match)
         {
-            if (info.operation->match(fileName.c_str()))
+            if (info.operation->match(fileName))
             {
                 cout << "文件名匹配成功: " << fileName << endl;
                 extMatch = true;
