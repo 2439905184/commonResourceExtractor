@@ -2,8 +2,8 @@
 #include <windows.h>
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION     0,2,1,0
-PRODUCTVERSION  0,2,1,0
+FILEVERSION     0,3,1,0
+PRODUCTVERSION  0,3,1,0
 FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
 #ifdef _DEBUG
 FILEFLAGS       VS_FF_DEBUG
@@ -21,11 +21,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName",        "@PROJECT_COMPANY@\0"
             VALUE "FileDescription",    "@PROJECT_DESCRIPTION@\0"
-            VALUE "FileVersion",        "0.2.1\0"
+            VALUE "FileVersion",        "0.3.1\0"
             VALUE "LegalCopyright",     "@PROJECT_COPYRIGHT@\0"
             VALUE "OriginalFilename",   "commonResourceExtractor.exe\0"
             VALUE "ProductName",        "Common Resource Extractor\0"
-            VALUE "ProductVersion",     "0.2.1\0"
+            VALUE "ProductVersion",     "0.3.1\0"
         END
     END
     
