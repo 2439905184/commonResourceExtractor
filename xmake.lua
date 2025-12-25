@@ -97,7 +97,7 @@ target("mydat")
     set_kind("shared")
     set_targetdir("bin/plugin") 
     add_includedirs("include")
-    add_files("plugin/MYDAT/MYDAT.cpp","plugin_common.cpp","mydat_package_format.cpp")
+    add_files("plugin/MYDAT/MYDAT.cpp","plugin_common.cpp","mydat_package_format.cpp","rang_print.cpp")
 --
 -- If you want to known more usage about xmake, please see https://xmake.io
 --

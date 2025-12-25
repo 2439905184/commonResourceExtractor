@@ -144,7 +144,17 @@ int main(int argc, char *argv[]) {
             }
         } else if (hasPath) {
             cout << CMD_DEBUG << "[debug]目录模式: " << pathDir << " 输出到: " << outputDir << CMD_RESET << endl;
-            // 这里可以实现目录批量处理
+            ExtensionInfo* info = match_dir(pathDir);
+            HMODULE plugin_handle = info->plugin_handle;
+            if(plugin_handle != nullptr)
+            {
+                cout << CMD_DEBUG << "[debug]main.cpp135:文件匹配成功!" << CMD_RESET << endl;
+                PluginManager pluginManager;
+                pluginManager.extract_directory(fileName, outputDir,*info);
+            }
+             else {
+                cout << CMD_ERROR << "文件处理失败或无匹配插件!" << CMD_RESET << endl;
+            }
         }
         
     } catch (const CLI::ParseError &e) {

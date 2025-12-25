@@ -1,12 +1,13 @@
 // 这个是我自己开发的封包格式
+#include "../../include/rang_print.h"
 #include <fstream>
+#include <filesystem>
 #include <iostream>
 #include <string>
 #include <string.h>
 #include "../../include/plugin.h"
 #include "../../include/plugin_error.h"
 #include "../../include/mydat_package_format.h"
-
 static bool MYDAT_pck_match(std::string& fileName)
 {
     char magic[4];
@@ -21,16 +22,16 @@ static bool MYDAT_pck_match(std::string& fileName)
     }
 }
 // package_path:封包文件 output_dir:输出目录
-static int MYDAT_pck_extract_resource(std::string package_path,std::string output_dir)
+static int MYDAT_pck_extract_resource(std::string packagePath,std::string outputDir)
 {
     PackageFormat::Extractor extractor;
-    if (!extractor.openPackage(package_path)) 
+    if (!extractor.openPackage(packagePath)) 
     {
         std::cerr << "Error: " << extractor.getLastError() << std::endl;
         return PLUGIN_EOPEN;
     }
     
-    if (!extractor.extractAll(output_dir)) {
+    if (!extractor.extractFile(packagePath,outputDir)) {
         std::cerr << "Error: " << extractor.getLastError() << std::endl;
         return  PLUGIN_EWRITE;
     }
@@ -40,10 +41,41 @@ static int MYDAT_pck_extract_resource(std::string package_path,std::string outpu
     
     extractor.close();
 }
+static int MYDAT_pck_extract_directory(std::string packageDir,std::string outputDir)
+{
+    PackageFormat::Extractor extractor;
+    int result;
+    if (!std::filesystem::exists(packageDir) || !std::filesystem::is_directory(packageDir))
+    {
+        std::string message = "目录不存在或不是有效目录: " + packageDir + "" + outputDir;
+        rang_print(CMD_ERROR,message);
+        // std::cerr << CMD_ERROR << "目录不存在或不是有效目录: " << pluginDir << CMD_RESET << endl;
+        result = PLUGIN_EOPEN;
+        return result;
+    }
+    else{
+        if (!extractor.openPackage(packageDir))
+        {
+            std::cerr << "Error: " << extractor.getLastError() << std::endl;
+            result = PLUGIN_EOPEN;
+            return result;
+        }
+
+        if (!extractor.extractAll(outputDir))
+        {
+            std::cerr << "Error: " << extractor.getLastError() << std::endl;
+            result  = PLUGIN_EWRITE;
+            return result;
+        }
+    }
+    return result;
+    extractor.close();
+
+}
 /* 封包处理回调函数集合 */
 static plugin_ext_operation MYDAT_pck_operation = {
 	MYDAT_pck_match,				/* match */
-	NULL,							/* extract_directory */
+	MYDAT_pck_extract_directory,							/* extract_directory */
 	MYDAT_pck_extract_resource,		/* parse_resource_info */
 	NULL,
 	NULL

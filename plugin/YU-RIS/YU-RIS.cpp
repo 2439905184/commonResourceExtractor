@@ -692,7 +692,8 @@ void YU_RIS_ypf_release(std::ifstream fin)
 static plugin_ext_operation YU_RIS_ypf_operation = {
 	NULL,
 	// YU_RIS_ypf_match,					/* match */
-	YU_RIS_ypf_extract_directory,		/* extract_directory */
+	NULL,
+	// YU_RIS_ypf_extract_directory,		/* extract_directory */
 	NULL,
 	// YU_RIS_ypf_extract_resource,		/* extract_resource */
 	NULL,
@@ -980,7 +981,8 @@ static int YU_RIS_exe_match(struct package *pkg)
 static plugin_ext_operation YU_RIS_exe_operation = {
     NULL,
 	// YU_RIS_exe_match,				/* match */
-	YU_RIS_ypf_extract_directory,	/* extract_directory */
+	NULL,
+	// YU_RIS_ypf_extract_directory,	/* extract_directory */
 	NULL,
 	NULL,
 	// YU_RIS_ypf_parse_resource_info,	/* parse_resource_info */
