@@ -1022,22 +1022,23 @@ static void __ystb_decode(ystb_header_t *ystb, DWORD ystb_length, BYTE *dec_tbl)
 }
 extern "C" __declspec(dllexport) int register_plugin(struct plugin_register_callback *callback)
 {
+	std::string pluginName = "YU-RIS";
     if (!callback || !callback->add_extension)
     {
         return -1;
     }
     std::cout << "[YU_RIS] 注册插件..." << std::endl;
     if (callback->add_extension(callback->plugin,
-                                ".ypf",NULL,&YU_RIS_ypf_operation,PLUGIN_EXT_FLAG_PKG | PLUGIN_EXT_FLAG_DIR))
+                                ".ypf",NULL,&YU_RIS_ypf_operation,PLUGIN_EXT_FLAG_PKG | PLUGIN_EXT_FLAG_DIR,pluginName))
         return -1;
     if (callback->add_extension(callback->plugin,
-                                ".ymv",".jpg",&YU_RIS_ymv_operation,PLUGIN_EXT_FLAG_PKG | PLUGIN_EXT_FLAG_DIR))                                
+                                ".ymv",".jpg",&YU_RIS_ymv_operation,PLUGIN_EXT_FLAG_PKG | PLUGIN_EXT_FLAG_DIR,pluginName))                                
         return -1;
     if (callback->add_extension(callback->plugin,
-                                ".ybn",NULL,&YU_RIS_ybn_operation,PLUGIN_EXT_FLAG_PKG))
+                                ".ybn",NULL,&YU_RIS_ybn_operation,PLUGIN_EXT_FLAG_PKG,pluginName))
         return -1;
     if (callback->add_extension(callback->plugin,
-                                ".exe",NULL,&YU_RIS_exe_operation,PLUGIN_EXT_FLAG_PKG | PLUGIN_EXT_FLAG_DIR))
+                                ".exe",NULL,&YU_RIS_exe_operation,PLUGIN_EXT_FLAG_PKG | PLUGIN_EXT_FLAG_DIR,pluginName))
         return -1;
     ypf_decode_table_init();
     std::cout << "[YU_RIS] 插件注册完成" << std::endl;

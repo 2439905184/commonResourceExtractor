@@ -1,3 +1,4 @@
+#include "include/cmd.h"
 #include <iostream>
 #include <vector>
 #include <Windows.h>
@@ -13,19 +14,19 @@ vector<HMODULE> loaded_plugins;
 
 static void search_plugins_and_show_info(const string& pluginDir) {
     if (!fs::exists(pluginDir) || !fs::is_directory(pluginDir)) {
-        cerr << "目录不存在或不是有效目录: " << pluginDir << endl;
+        cerr << CMD_ERROR << "目录不存在或不是有效目录: " << pluginDir << CMD_RESET << endl;
         return;
     }
     
     for (const auto& entry : fs::directory_iterator(pluginDir)) {
         if (entry.is_regular_file() && entry.path().extension() == ".dll") {
             string dllPath = entry.path().string();
-            cout << "找到DLL文件: " << dllPath << endl;
+            cout << CMD_DEBUG << "[debug]找到DLL文件: " << dllPath << CMD_RESET << endl;
             
             HMODULE plugin = LoadLibraryA(dllPath.c_str());
             if (plugin) {
                 loaded_plugins.push_back(plugin);
-                cout << "DLL加载成功: " << dllPath << endl;                    
+                cout << CMD_SUCCESS << "DLL加载成功: " << dllPath << CMD_RESET << endl;                    
                 
                 // 获取插件信息
                 show_plugin_info_t info_func = 
@@ -41,18 +42,18 @@ static void search_plugins_and_show_info(const string& pluginDir) {
                     cout << "  支持: " << info.package << endl;
                     cout << endl;
                 } else {
-                    cout << "  警告: 未找到插件信息函数" << endl << endl;
+                    cout << CMD_ERROR << "  警告: 未找到插件信息函数" << CMD_RESET << endl;
                 }
                 
             } else {
-                cerr << "DLL加载失败: " << GetLastError() << endl;
+                cerr << CMD_ERROR << "DLL加载失败: " << GetLastError() << CMD_RESET << endl;
             }
         }
     }
 }
 int main(int argc, char *argv[]) {
     if(argc == 1) {
-        cout << "用法: commonResourceExtractor [参数]" << endl;
+        cout <<"用法: commonResourceExtractor [参数]" << endl;
         cout << "用法: commonResourceExtractor --list 显示所有已安装插件信息" << endl;
         cout << "用法: commonResourceExtractor --version 显示版本信息" << endl;
         cout << "用法: commonResourceExtractor -V 显示版本信息" << endl;
@@ -111,14 +112,14 @@ int main(int argc, char *argv[]) {
         bool hasPath = app.count("-p") > 0;
         
         if (!hasFile && !hasPath) {
-            cout << "错误: 必须指定 -f 或 -p 参数（除非使用 --list 或 --version）\n" << endl;
+            cout << CMD_ERROR << "错误: 必须指定 -f 或 -p 参数（除非使用 --list 或 --version）\n" << CMD_RESET << endl;
             cout << app.help() << endl;
             return 1;
         }
         
         // 检查互斥关系
         if (hasFile && hasPath) {
-            cout << "错误: -f 和 -p 参数不能同时使用\n" << endl;
+            cout << CMD_ERROR << "错误: -f 和 -p 参数不能同时使用\n" << CMD_RESET<< endl;
             cout << app.help() << endl;
             return 1;
         }
@@ -128,20 +129,21 @@ int main(int argc, char *argv[]) {
         }
         
         if (hasFile) {
-            cout << "文件: " << fileName << " 输出到: " << outputDir << endl;
-            ExtensionInfo info = match(fileName);
-            cout << "[debug]ExtensionInfo变量：" << endl;
-            if(info.plugin_handle)
+            cout << CMD_DEBUG << "[debug]文件: " << fileName << " 输出到: " << outputDir << CMD_RESET << endl;
+            ExtensionInfo* info = match(fileName);
+            // cout << "[debug]ExtensionInfo变量：" << endl;
+            HMODULE plugin_handle = info->plugin_handle;
+            if(plugin_handle != nullptr)
             {
-                cout << "main.cpp135:文件匹配成功!" << endl;
+                cout << CMD_DEBUG << "[debug]main.cpp135:文件匹配成功!" << CMD_RESET << endl;
                 PluginManager pluginManager;
-                pluginManager.extract_file(fileName, outputDir,info);
+                pluginManager.extract_file(fileName, outputDir,*info);
             }
              else {
-                cout << "文件处理失败或无匹配插件!" << endl;
+                cout << CMD_ERROR << "文件处理失败或无匹配插件!" << CMD_RESET << endl;
             }
         } else if (hasPath) {
-            cout << "目录模式: " << pathDir << " 输出到: " << outputDir << endl;
+            cout << CMD_DEBUG << "[debug]目录模式: " << pathDir << " 输出到: " << outputDir << CMD_RESET << endl;
             // 这里可以实现目录批量处理
         }
         

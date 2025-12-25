@@ -50,13 +50,14 @@ static plugin_ext_operation MYDAT_pck_operation = {
 };
 extern "C" __declspec(dllexport) int register_plugin(struct plugin_register_callback *callback)
 {
+    std::string pluginName = "MYDAT";
     if (!callback || !callback->add_extension)
     {
         return -1;
     }
     std::cout << "[MYDAT] 注册插件..." << std::endl;
     if (callback->add_extension(callback->plugin,
-                                ".pck",NULL,&MYDAT_pck_operation,PLUGIN_EXT_FLAG_PKG | PLUGIN_EXT_FLAG_DIR))
+                                ".pck",NULL,&MYDAT_pck_operation,PLUGIN_EXT_FLAG_PKG | PLUGIN_EXT_FLAG_DIR,pluginName))
         return -1;
     std::cout << "[YU_RIS] 插件注册完成" << std::endl;
     return 0;

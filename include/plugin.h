@@ -44,7 +44,7 @@ struct plugin_register_callback
                         const char *extension, 
                         const char *replace_extension,
                         struct plugin_ext_operation *operation, 
-                        unsigned long flags);
+                        unsigned long flags,std::string& plugin_name);
 };
 // 扩展名信息结构
 struct ExtensionInfo {
@@ -53,6 +53,7 @@ struct ExtensionInfo {
     plugin_ext_operation* operation;
     unsigned long flags;
     HMODULE plugin_handle;
+    std::string plugin_name;
 };
 
 class PluginManager
@@ -63,20 +64,20 @@ class PluginManager
                             const char* extension, 
                             const char* replace_extension,
                             struct plugin_ext_operation* operation, 
-                            unsigned long flags);
+                            unsigned long flags,std::string& plugin_name);
     
     // 搜索并加载插件
     static bool search_plugins(std::string& fileName);
     // 提取单个封包文件
     static bool extract_file(std::string& packagePath, std::string& outputDir, ExtensionInfo& info);
     // 匹配文件
-    static ExtensionInfo match_file(std::string& fileName);
+    static ExtensionInfo* match_file(std::string& fileName);
     // 卸载所有插件
     static void unload_all_plugins();
 };
 // 主程序调用的函数声明
 //bool match(std::string fileName);
-ExtensionInfo match(std::string fileName);
+ExtensionInfo* match(std::string fileName);
 bool search_plugins(std::string fileName);
 
 // 插件必须导出的函数声明

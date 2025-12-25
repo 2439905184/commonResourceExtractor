@@ -1,3 +1,4 @@
+#include "include/rang_print.h"
 #include <iostream>
 #include <filesystem>
 #include <Windows.h>
@@ -20,7 +21,7 @@ int PluginManager::add_extension(struct plugin *plugin,
                                  const char *extension,
                                  const char *replace_extension,
                                  struct plugin_ext_operation *operation,
-                                 unsigned long flags)
+                                 unsigned long flags,std::string& plugin_name)
 {
     if (!extension || !operation)
     {
@@ -35,6 +36,7 @@ int PluginManager::add_extension(struct plugin *plugin,
     }
     info.operation = operation;
     info.flags = flags;
+    info.plugin_name = plugin_name;
 
     // 这里需要获取当前插件的句柄
     // 为了简化，我们假设最后一个加载的插件就是当前插件
@@ -47,8 +49,9 @@ int PluginManager::add_extension(struct plugin *plugin,
     string extKey = extension;
     transform(extKey.begin(), extKey.end(), extKey.begin(), ::toupper);
     g_extensions[extKey] = info;
-
-    cout << "[插件管理器] 注册扩展名: " << extension;
+    string message = "[debug][插件管理器] 注册扩展名: " + extKey;
+    rang_print(CMD_DEBUG,message);
+    // cout << "[debug][插件管理器] 注册扩展名: " << extension;
     if (!info.replace_extension.empty())
     {
         cout << " -> " << info.replace_extension;
@@ -63,7 +66,9 @@ bool PluginManager::search_plugins(std::string &fileName)
 {
     if (!fs::exists(PLUGIN_DIR) || !fs::is_directory(PLUGIN_DIR))
     {
-        cerr << "目录不存在或不是有效目录: " << PLUGIN_DIR << endl;
+        string message = "目录不存在或不是有效目录: " + string(PLUGIN_DIR) ;
+        rang_print(CMD_ERROR,message);
+        // cerr << "目录不存在或不是有效目录: " << PLUGIN_DIR << endl;
         return false;
     }
 
@@ -74,13 +79,16 @@ bool PluginManager::search_plugins(std::string &fileName)
         if (entry.is_regular_file() && entry.path().extension() == ".dll")
         {
             string dllPath = entry.path().string();
-            cout << "找到DLL文件: " << dllPath << endl;
+            string message = "[debug][插件管理器] 找到DLL文件: " + dllPath;
+            rang_print(CMD_DEBUG,message);
+            // cout << "[debug]找到DLL文件: " << dllPath << endl;
 
             HMODULE plugin = LoadLibraryA(dllPath.c_str());
             if (plugin)
             {
                 g_loaded_plugins.push_back(plugin);
-                cout << "DLL加载成功: " << plugin << endl;
+                rang_print(CMD_DEBUG,"[debug]DLL加载成功: ");
+                // cout << "[debug]DLL加载成功: " << plugin << endl;
 
                 // 获取注册函数
                 register_plugin_t register_func =
@@ -125,7 +133,9 @@ bool PluginManager::search_plugins(std::string &fileName)
             }
             else
             {
-                cerr << "DLL加载失败: " << GetLastError() << endl;
+
+                rang_print(CMD_ERROR,"DLL加载失败" + GetLastError());
+                // cerr << "DLL加载失败: " << GetLastError() << endl;
             }
         }
     }
@@ -141,14 +151,21 @@ bool PluginManager::extract_file(std::string& packagePath, std::string& outputDi
         int result = info.operation->extract_resource(packagePath, outputDir);
         if (result == PLUGIN_SUCCESS)
         {
-            cout << "资源提取成功" << endl;
+            rang_print(CMD_SUCCESS,"资源提取成功");
+            // cout << "资源提取成功" << endl;
             return true;
         }
         else
         {
-            cerr << "资源提取失败，错误码: " << result << endl;
+            rang_print(CMD_ERROR,"资源提取失败，错误码" + result);
+            // cerr << "资源提取失败，错误码: " << result << endl;
             return false;
         }
+    }
+    else{
+        std::string message =" 未找到资源提取函数: extract_resource";
+        rang_print(CMD_ERROR,message);
+        return false;
     }
 }
 // 卸载所有插件
@@ -166,9 +183,9 @@ void PluginManager::unload_all_plugins()
     g_extensions.clear();
 }
 // 根据文件扩展名匹配插件并返回插件信息
-ExtensionInfo PluginManager::match_file(std::string &fileName)
+ExtensionInfo* PluginManager::match_file(std::string &fileName)
 {
-    ExtensionInfo returnInfo = ExtensionInfo();
+    ExtensionInfo* returnInfo;
     bool extMatch = false;
     if (fileName.empty())
         extMatch = false;
@@ -188,7 +205,7 @@ ExtensionInfo PluginManager::match_file(std::string &fileName)
     if (it != g_extensions.end())
     {
         ExtensionInfo &info = it->second;
-        returnInfo = it->second;
+        returnInfo = &it->second;
         // 调用匹配函数
         if (info.operation && info.operation->match)
         {
@@ -214,7 +231,7 @@ ExtensionInfo PluginManager::match_file(std::string &fileName)
                 {
                     cerr << "获取插件路径失败" << endl;
                 }
-                return info;
+                return &info;
             }
         }
     }
@@ -234,14 +251,18 @@ ExtensionInfo PluginManager::match_file(std::string &fileName)
     }
     if (extMatch)
     {
-        cout << "文件名匹配成功: " << fileName << endl;
-        cout << "使用的插件: " << returnInfo.plugin_handle << endl;
+        rang_print(CMD_SUCCESS,"文件名匹配成功");
+        // cout << "文件名匹配成功: " << fileName << endl;
+        cout << "使用的插件: " << returnInfo->plugin_name << endl;
         return returnInfo;
+    }
+    else{
+        return nullptr;
     }
 }
 
 // 主程序接口函数
-ExtensionInfo match(std::string fileName)
+ExtensionInfo* match(std::string fileName)
 {
     // 初始化时加载所有插件
     static bool initialized = false;

@@ -1,5 +1,5 @@
 set_project("commonResourceExtractor")
-set_version("0.3.1")
+set_version("0.4.1")
 -- 设置其他配置变量
 set_configvar("PROJECT_NAME", "commonResourceExtractor")
 set_configvar("PROJECT_DESCRIPTION", "commonResourceExtractor")
@@ -7,7 +7,7 @@ set_configvar("PROJECT_COMPANY", "littlesandbox")
 set_configvar("PROJECT_COPYRIGHT", "Copyright  2025 littlesandbox")
 
 -- 解析版本号
-local version = get_config("version") or "0.3.1"
+local version = get_config("version") or "0.4.1"
 local major, minor, patch = version:match("(%d+)%.(%d+)%.(%d+)")
 
 add_rules("mode.debug", "mode.release")
@@ -24,7 +24,7 @@ rule("version.files")
             ["@PROJECT_NAME@"] = get_config("PROJECT_NAME"),
             ["@PROJECT_VERSION@"] = version,
             ["@PROJECT_VERSION_MAJOR@"] = major or "0",
-            ["@PROJECT_VERSION_MINOR@"] = minor or "3",
+            ["@PROJECT_VERSION_MINOR@"] = minor or "4",
             ["@PROJECT_VERSION_PATCH@"] = patch or "1",
             ["@PROJECT_DESCRIPTION@"] = get_config("PROJECT_DESCRIPTION"),
             ["@PROJECT_COMPANY@"] = get_config("PROJECT_COMPANY"),
@@ -66,7 +66,7 @@ target("commonResourceExtractor")
     -- 添加版本文件规则
     add_rules("version.files")
     -- 添加源文件
-    add_files("main.cpp", "plugin.cpp")
+    add_files("main.cpp", "plugin.cpp","rang_print.cpp")
     -- Windows 特定设置
     if is_plat("windows") then
         --[[PSAPI（Process Status API）是Windows提供的一个API，用于获取进程状态信息。在获取进程模块信息（如枚举进程加载的模块）时，我们需要使用PSAPI中的函数，例如EnumProcessModules、GetModuleFileNameEx等。这些函数在psapi.h中声明，并需要链接psapi.lib库。

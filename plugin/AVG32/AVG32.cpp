@@ -52,12 +52,14 @@ extern "C" __declspec(dllexport) int register_plugin(struct plugin_register_call
     {
         return -1;
     }
+    std::string pluginName = "AVG32";
     std::cout << "[AVG32] 注册插件..." << std::endl;
     if (callback->add_extension(callback->plugin,
                                 ".KOE",
                                 ".WAV", // 替换为 .WAV 音频文件
                                 &AVG32_KOE_operation,
-                                PLUGIN_EXT_FLAG_PKG | PLUGIN_EXT_FLAG_DIR))
+                                PLUGIN_EXT_FLAG_PKG | PLUGIN_EXT_FLAG_DIR,
+                                pluginName))
     {
         return -1;
     }
