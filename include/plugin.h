@@ -60,7 +60,7 @@ struct ExtensionInfo {
 class PluginManager
 {
     public:
-    std::vector<ExtensionInfo> plugins;
+    // std::vector<ExtensionInfo> plugins;
     // 添加扩展名
     static int add_extension(struct plugin* plugin, 
                             const char* extension, 
@@ -78,10 +78,11 @@ class PluginManager
     // 卸载所有插件
     static void unload_all_plugins();
     static void load_all_plugins();
+    void show_all_loaded_plugins();
 };
 // 主程序调用的函数声明
-//bool match(std::string fileName);
 ExtensionInfo* match(std::string fileName);
+ExtensionInfo* match2(std::string fileName); // 重构后的函数 匹配单个封包文件对应的插件
 ExtensionInfo* match_dir(std::string dirName);
 
 bool search_plugins(std::string fileName);

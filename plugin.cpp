@@ -17,7 +17,15 @@ map<string, ExtensionInfo> g_extensions;
 vector<HMODULE> g_loaded_plugins;
 const char *PLUGIN_DIR = "plugin";
 // 主程序接口函数
-ExtensionInfo *match(std::string fileName)
+void PluginManager::show_all_loaded_plugins()
+{
+    rang_print(CMD_DEBUG,"[debug]plugin.cpp:22->已加载的插件列表: ");
+    for (auto it = g_extensions.begin(); it != g_extensions.end(); ++it)
+    {
+        cout << CMD_DEBUG << "插件: " << it->second.plugin_name << ", 扩展名: " << it->second.extension << ", 句柄: " << it->second.plugin_handle << CMD_RESET << endl;
+    }
+}
+ExtensionInfo* match(std::string fileName)
 {
     // 初始化时加载所有插件
     static bool initialized = false;
@@ -30,8 +38,52 @@ ExtensionInfo *match(std::string fileName)
     // 匹配文件
     return PluginManager::match_file(fileName);
 }
+// 重构后的函数 匹配单个封包文件对应的插件
+ExtensionInfo* match2(std::string fileName)
+{
+    // static bool plugins_loaded = false;
+    // if (!plugins_loaded)
+    // {
+    //     PluginManager::load_all_plugins();
+    //     plugins_loaded = true;
+    // }
+    cout << CMD_DEBUG << "[debug]开始匹配文件: " << fileName << CMD_RESET << endl;
+    cout << CMD_DEBUG << "[debug]当前注册的扩展名数量: " << g_extensions.size() << CMD_RESET << endl;
+    if (g_extensions.empty()) {
+        cout << CMD_ERROR << "[debug]警告: 全局插件表为空，请先调用load_all_plugins()" << CMD_RESET << endl;
+        return nullptr;
+    }
+    for (auto it = g_extensions.begin(); it != g_extensions.end(); ++it)
+    {
+        ExtensionInfo &each = it->second;
+        cout << CMD_DEBUG << "[debug]plugin.cpp:51->检查插件每个插件: " << each.plugin_name << ", 扩展名: " << each.extension << CMD_RESET << endl;
+        // 验证函数完整性
+        if (each.operation && each.operation->match)
+        {
+            if (each.operation->match(fileName))
+            {
+                cout << CMD_DEBUG << "[debug]plugin.cpp:57->调用 " << each.plugin_name << " 的匹配函数..." << CMD_RESET << endl;
+                string message = "[debug][插件管理器] 匹配成功: " + each.plugin_name;
+                rang_print(CMD_DEBUG, message);
+                return &each;
+            }
+            else{
+                 cout << CMD_DEBUG << "[debug]插件 " << each.plugin_name << " 匹配失败，继续检查下一个插件" << CMD_RESET << endl;
+                 // 继续检查下一个插件，不返回
+            }
+            return &each;
+        }
+        else
+        {
+            cerr << CMD_ERROR << "错误: 插件 " << each.plugin_name << " 的operation或match函数为空" << CMD_RESET << endl;
+            // 继续检查下一个插件
+        }
+    }
+    cout << CMD_ERROR << "[debug]没有找到匹配的插件" << CMD_RESET << endl;
+    return nullptr;
+}
 // 在指定源封包目录下匹配文件
-ExtensionInfo *match_dir(std::string dirName)
+ExtensionInfo* match_dir(std::string dirName)
 {
     // 初始化时加载所有插件
     static bool initialized = false;
@@ -51,9 +103,6 @@ ExtensionInfo* match_plugin(std::string &fileName)
         if(each.operation->match(fileName))
         {
             return &each;
-        }
-        else{
-            return nullptr;
         }
     }
     return nullptr;
@@ -363,6 +412,12 @@ ExtensionInfo* PluginManager::match_file_in_dir(std::string &dirName)
 }
 void PluginManager::load_all_plugins()
 {
+    cout << CMD_DEBUG << "[debug]开始加载插件，目录: " << PLUGIN_DIR << CMD_RESET << endl;
+    if (!fs::exists(PLUGIN_DIR) || !fs::is_directory(PLUGIN_DIR))
+    {
+        cerr << CMD_ERROR << "插件目录不存在: " << PLUGIN_DIR << CMD_RESET << endl;
+        return;
+    }
     for (const auto &entry : fs::directory_iterator(PLUGIN_DIR))
     {
         string dllPath = entry.path().string();
@@ -413,6 +468,7 @@ void PluginManager::load_all_plugins()
                 cout << "  作者: " << info.author << endl;
                 cout << "  支持: " << info.package << endl;
             }
+            cout << CMD_DEBUG << "[debug]插件加载完成，总共加载: " << g_loaded_plugins.size() << " 个插件，注册扩展名: " << g_extensions.size() << " 个" << CMD_RESET << endl;
         }
         else
         {

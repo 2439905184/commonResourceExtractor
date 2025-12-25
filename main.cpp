@@ -85,7 +85,10 @@ int main(int argc, char *argv[]) {
     
     try {
         app.parse(argc, argv);
-        
+        PluginManager pluginManager;
+        std::cout << CMD_DEBUG << "main.cpp:89->[debug]正在加载插件..." << CMD_RESET << std::endl;
+        pluginManager.load_all_plugins();
+        pluginManager.show_all_loaded_plugins();
         // 首先处理不需要文件/目录参数的选项
         if(show_version) {
             std::cout << "=================================" << std::endl;
@@ -130,33 +133,42 @@ int main(int argc, char *argv[]) {
         
         if (hasFile) {
             cout << CMD_DEBUG << "[debug]文件: " << fileName << " 输出到: " << outputDir << CMD_RESET << endl;
-            ExtensionInfo* info = match(fileName);
-            // cout << "[debug]ExtensionInfo变量：" << endl;
-            HMODULE plugin_handle = info->plugin_handle;
-            if(plugin_handle != nullptr)
+            ExtensionInfo* info = match2(fileName);
+            if(info == nullptr || info->operation == nullptr)
             {
-                cout << CMD_DEBUG << "[debug]main.cpp135:文件匹配成功!" << CMD_RESET << endl;
-                PluginManager pluginManager;
-                pluginManager.extract_file(fileName, outputDir,*info);
+                cerr << CMD_ERROR << "main.cpp:138->无匹配插件!" << CMD_RESET << endl;
+                cerr << CMD_ERROR << "main.cpp:138->ExtensionInfo无operation函数!" << CMD_RESET << endl;
             }
-             else {
-                cout << CMD_ERROR << "文件处理失败或无匹配插件!" << CMD_RESET << endl;
+            else if(info->plugin_handle == nullptr) 
+            {
+                 cerr << CMD_ERROR << "插件句柄为空!" << CMD_RESET << endl;
             }
-        } else if (hasPath) {
+            else{
+                cout << CMD_DEBUG << "[debug]main.cpp:147->文件与插件匹配成功!" << CMD_RESET << endl;
+                cout << CMD_DEBUG << "[debug]main.cpp:148->使用插件: " << info->plugin_name << CMD_RESET << endl;
+                // PluginManager pluginManager;
+                pluginManager.extract_file(fileName, outputDir, *info);
+            }
+        } else if (hasPath)
+        {
             cout << CMD_DEBUG << "[debug]目录模式: " << pathDir << " 输出到: " << outputDir << CMD_RESET << endl;
             ExtensionInfo* info = match_dir(pathDir);
-            HMODULE plugin_handle = info->plugin_handle;
-            if(plugin_handle != nullptr)
+            if (info == nullptr || info->operation == nullptr)
             {
-                cout << CMD_DEBUG << "[debug]main.cpp135:文件匹配成功!" << CMD_RESET << endl;
-                PluginManager pluginManager;
-                pluginManager.extract_directory(fileName, outputDir,*info);
+                cerr << CMD_ERROR << "main.cpp:155->无匹配插件!" << CMD_RESET << endl;
+                cerr << CMD_ERROR << "main.cpp:156->ExtensionInfo无operation函数!" << CMD_RESET << endl;
             }
-             else {
-                cout << CMD_ERROR << "文件处理失败或无匹配插件!" << CMD_RESET << endl;
+            else if(info->plugin_handle == nullptr) 
+            {
+                 cerr << CMD_ERROR << "插件句柄为空!" << CMD_RESET << endl;
+            }
+            else
+            {
+                // HMODULE plugin_handle = info->plugin_handle;
+                cout << CMD_DEBUG << "[debug]main.cpp:文件与插件匹配成功!" << CMD_RESET << endl;
+                pluginManager.extract_directory(pathDir, outputDir, *info);
             }
         }
-        
     } catch (const CLI::ParseError &e) {
         cout << e.what() << endl;
         cout << app.help() << endl;

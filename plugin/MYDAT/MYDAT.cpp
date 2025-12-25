@@ -15,9 +15,11 @@ static bool MYDAT_pck_match(std::string& fileName)
     fin.read(magic,4);
     if(strcmp(magic,"PACK") == 0)
     {
+        fin.close();
         return true;
     }
     else{
+        fin.close();
         return false;
     }
 }
@@ -31,45 +33,41 @@ static int MYDAT_pck_extract_resource(std::string packagePath,std::string output
         return PLUGIN_EOPEN;
     }
     
-    if (!extractor.extractFile(packagePath,outputDir)) {
+    if (!extractor.extractAll(outputDir)) {
         std::cerr << "Error: " << extractor.getLastError() << std::endl;
+        extractor.close();
         return  PLUGIN_EWRITE;
     }
     else{
+        extractor.close();
         return PLUGIN_SUCCESS;   
     }
-    
-    extractor.close();
 }
 static int MYDAT_pck_extract_directory(std::string packageDir,std::string outputDir)
 {
     PackageFormat::Extractor extractor;
-    int result;
     if (!std::filesystem::exists(packageDir) || !std::filesystem::is_directory(packageDir))
     {
         std::string message = "目录不存在或不是有效目录: " + packageDir + "" + outputDir;
         rang_print(CMD_ERROR,message);
         // std::cerr << CMD_ERROR << "目录不存在或不是有效目录: " << pluginDir << CMD_RESET << endl;
-        result = PLUGIN_EOPEN;
-        return result;
+        return PLUGIN_EOPEN;
     }
     else{
         if (!extractor.openPackage(packageDir))
         {
             std::cerr << "Error: " << extractor.getLastError() << std::endl;
-            result = PLUGIN_EOPEN;
-            return result;
+            return PLUGIN_EOPEN;
         }
 
         if (!extractor.extractAll(outputDir))
         {
             std::cerr << "Error: " << extractor.getLastError() << std::endl;
-            result  = PLUGIN_EWRITE;
-            return result;
+            return PLUGIN_EWRITE;
         }
     }
-    return result;
     extractor.close();
+    return PLUGIN_SUCCESS;
 
 }
 /* 封包处理回调函数集合 */

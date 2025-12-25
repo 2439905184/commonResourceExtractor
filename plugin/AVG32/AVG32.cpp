@@ -1,27 +1,32 @@
-#include "../../include/plugin.h"
-#include "../../include/plugin_error.h"
 #include "string.h"
 #include <string>
 #include <iostream>
 #include <fstream>
+#include "../../include/plugin.h"
+#include "../../include/plugin_error.h"
+#include "../../include/string_utils.h"
 extern "C" __declspec(dllexport) bool AVG32_match(std::string &fileName)
 {
-    // std::string filenameStr = fileName;
-    bool endsWithKOE = fileName.substr(fileName.length() - 4) == ".KOE";
-    bool endsWithPOT = fileName.substr(fileName.length() - 4) == ".POT";
-    bool endsWithCGM = fileName.substr(fileName.length() - 4) == ".CGM";
-    return endsWithKOE || endsWithPOT || endsWithCGM;
+    if(string_utils::hasExtension(fileName, ".KOE") || string_utils::hasExtension(fileName, ".POT") || string_utils::hasExtension(fileName, ".CGM"))
+    {
+        return true;
+    }
+    else{ 
+        return false;
+    }
 }
 /* 封包资源提取函数 */
-extern "C" __declspec(dllexport) int AVG32_KOE_extract_resource(std::string fileName)
+extern "C" __declspec(dllexport) int AVG32_KOE_extract_resource(std::string fileName,std::string outputDir)
 {
-    std::cout << "[AVG32] 保存资源到: " << fileName << std::endl;
+    // std::cout << "此函数未实现 " << std::endl;
+    // std::cout << "[AVG32] 保存资源到: " << fileName << std::endl;
     return PLUGIN_SUCCESS;
 }
 
-extern "C" __declspec(dllexport) int AVG32_KOE_extract_directory(const char *directory)
+extern "C" __declspec(dllexport) int AVG32_KOE_extract_directory(std::string packageDir, std::string outputDir)
 {
-    std::cout << "[AVG32] 开始提取 KOE 目录: " << directory << std::endl;
+    // std::cout << "此函数未实现 " << std::endl;
+    // std::cout << "[AVG32] 开始提取 KOE 目录: " << directory << std::endl;
     return PLUGIN_SUCCESS;
 }
 // KOE释放资源函数
@@ -37,8 +42,8 @@ extern "C" __declspec(dllexport) int AVG32_KOE_save_resource(const char *fileNam
 // KOE操作结构体
 struct plugin_ext_operation AVG32_KOE_operation = {
     AVG32_match,                 /* match */
-    NULL,
-    NULL,
+    AVG32_KOE_extract_directory,
+    AVG32_KOE_extract_resource,
     NULL,
     NULL
     // AVG32_KOE_extract_directory, /* extract_directory */

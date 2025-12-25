@@ -815,7 +815,8 @@ static int YU_RIS_ymv_extract_resource(struct package *pkg,
 
 /* 封包处理回调函数集合 */
 static plugin_ext_operation YU_RIS_ymv_operation = {
-	YU_RIS_ymv_match,					/* match */
+	NULL,
+	// YU_RIS_ymv_match,					/* match */
 	NULL,
 	NULL,
 	NULL,
@@ -898,7 +899,8 @@ static int YU_RIS_ybn_extract_resource(struct package *pkg,
 
 /* 封包处理回调函数集合 */
 static plugin_ext_operation YU_RIS_ybn_operation = {
-	YU_RIS_ybn_match,				/* match */
+	NULL,
+	// YU_RIS_ybn_match,				/* match */
 	NULL,							/* extract_directory */
 	NULL,							/* parse_resource_info */
 	NULL,
@@ -987,7 +989,8 @@ static plugin_ext_operation YU_RIS_exe_operation = {
 	NULL,
 	// YU_RIS_ypf_parse_resource_info,	/* parse_resource_info */
 	// YU_RIS_ypf_extract_resource,	/* extract_resource */
-	plugin_common_release
+	NULL
+	// plugin_common_release
 };
 
 static void ystb_decode(ystb_header_t *ystb, DWORD ystb_length, 
