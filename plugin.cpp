@@ -109,7 +109,7 @@ bool PluginManager::search_plugins(std::string &fileName)
 
                 // 获取插件信息
                 show_plugin_info_t info_func =
-                    (show_plugin_info_t)GetProcAddress(plugin, "AVG32_show_plugin_info");
+                    (show_plugin_info_t)GetProcAddress(plugin, "show_plugin_info");
 
                 if (info_func)
                 {
@@ -167,6 +167,7 @@ void PluginManager::unload_all_plugins()
 // 根据文件扩展名匹配插件并返回插件信息
 ExtensionInfo PluginManager::match_file(std::string &fileName)
 {
+    ExtensionInfo returnInfo = ExtensionInfo();
     bool extMatch = false;
     if (fileName.empty())
         extMatch = false;
@@ -186,7 +187,7 @@ ExtensionInfo PluginManager::match_file(std::string &fileName)
     if (it != g_extensions.end())
     {
         ExtensionInfo &info = it->second;
-
+        returnInfo = it->second;
         // 调用匹配函数
         if (info.operation && info.operation->match)
         {
@@ -233,7 +234,8 @@ ExtensionInfo PluginManager::match_file(std::string &fileName)
     if (extMatch)
     {
         cout << "文件名匹配成功: " << fileName << endl;
-        return ExtensionInfo();
+        cout << "使用的插件: " << returnInfo.plugin_handle << endl;
+        return returnInfo;
     }
 }
 
