@@ -13,8 +13,8 @@ commonResourceExtractor.exe [参数]
 commonResourceExtractor -f 指定要转换的单个文件
 commonResourceExtractor -p 指定要批量转换的目录
 commonResourceExtractor -o 指定输出的目录（默认output）
-commonResourceExtractor -P 使用特定的插件解包（插件名不包含lib前缀和.dll后缀）
-commonResourceExtractor --plugin 使用特定的插件解包（插件名不包含lib前缀和.dll后缀）"
+commonResourceExtractor -P 使用特定的插件解包（插件名为源码中注册的插件名，参考 MYDAT插件的第95行std::string pluginName = "MYDAT"）
+commonResourceExtractor --plugin 使用特定的插件解包（插件名为源码中注册的插件名，参考 MYDAT插件的第95行std::string pluginName = "MYDAT"）"
 commonResourceExtractor --list 显示所有已安装插件信息
 commonResourceExtractor --version 显示版本信息
 commonResourceExtractor -V 显示版本信息

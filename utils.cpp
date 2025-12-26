@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <Windows.h>
 #include <iostream>
+// 参考https://learn.microsoft.com/zh-cn/windows/win32/debug/system-error-codes--0-499-
+// 2 系统找不到指定的文件 ,4 (0x4)系统无法打开该文件。
 void show_last_error()
 {
     DWORD error = GetLastError();
