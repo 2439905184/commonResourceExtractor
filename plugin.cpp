@@ -147,8 +147,6 @@ int PluginManager::add_extension(struct plugin *plugin,
     g_extensions[plugin_name] = info;
     string message = "[debug][插件管理器] 注册扩展名: " + extKey;
     cout << CMD_DEBUG << message << CMD_RESET << endl;
-    // rang_print(CMD_DEBUG,message);
-    // cout << "[debug][插件管理器] 注册扩展名: " << extension;
     if (!info.replace_extension.empty())
     {
         cout << " -> " << info.replace_extension;
@@ -163,8 +161,7 @@ ExtensionInfo *PluginManager::get_extension_info(const std::string &pluginName)
     auto it = g_extensions.find(pluginName);
     if (it != g_extensions.end())
     {
-        // rang_print(CMD_DEBUG,"[debug][插件管理器]获得的插件实例: ", pluginName , " 的信息...");
-        cout << "[debug][插件管理器] 获取扩展名: " << pluginName << " 的信息..." << endl;
+        cout << CMD_DEBUG << "[debug][插件管理器] 获取扩展名: " << pluginName << " 的信息..." << endl;
         return &(it->second); // 假设g_extensions是map类型，返回value的指针
     }
     return nullptr; // 查找失败时返回空指针
@@ -187,8 +184,6 @@ bool PluginManager::extract_file(std::string &packagePath, std::string &outputDi
         {
             cout << CMD_SUCCESS << __FILE__ << __LINE__ << ">资源提取失败，错误码" << result << CMD_RESET << endl;
             show_last_error();
-            // cout << result << endl;
-            // cerr << "资源提取失败，错误码: " << result << endl;
             return false;
         }
     }
@@ -196,7 +191,6 @@ bool PluginManager::extract_file(std::string &packagePath, std::string &outputDi
     {
         std::string message = "未找到资源提取函数: extract_resource";
         cout << CMD_ERROR << __FILE__ << __LINE__ << message << CMD_RESET << endl;
-        // rang_print(CMD_ERROR,message);
         return false;
     }
 }
@@ -204,8 +198,8 @@ bool PluginManager::extract_directory(std::string &packagePath, std::string &out
 {
     if (info.operation->extract_directory)
     {
-        cout << "plugin.cpp:261->extract_directory()->开始提取资源..." << endl;
-        // 修复后：处理所有文件
+        cout << CMD_DEBUG << __FILE__ << __LINE__ << "->extract_directory()->开始提取资源..." << CMD_RESET <<endl;
+        // 处理所有文件
         for (const auto &entry : fs::directory_iterator(packagePath))
         {
             if (entry.is_regular_file())
@@ -213,30 +207,15 @@ bool PluginManager::extract_directory(std::string &packagePath, std::string &out
                 std::string ext = entry.path().extension().string();
                 // 统一转为小写扩展名进行匹配（处理大小写问题）
                 std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
-                std::cout << "[debug]找到封包文件: " << entry.path() << std::endl;
+                std::cout << CMD_DEBUG << "[debug]找到封包文件: " << entry.path() << CMD_RESET << std::endl;
                 info.operation->extract_directory(entry.path().string(), outputDir);
             }
-        }
-
-        int result = info.operation->extract_directory(packagePath, outputDir);
-        if (result == PLUGIN_SUCCESS)
-        {
-            rang_print(CMD_SUCCESS, "plugin.cpp:269->资源提取成功");
-            // cout << "资源提取成功" << endl;
-            return true;
-        }
-        else
-        {
-            // rang_print(CMD_ERROR,"plugin.cpp:275->资源提取失败，错误码" + result);
-            cerr << __FILE__ << __LINE__ << "[error]资源提取失败，错误码: " << result << endl;
-            return false;
         }
     }
     else
     {
         std::string message = " 未找到资源提取函数: extract_directory";
-        cerr << __FILE__ << __LINE__ << message << endl;
-        // rang_print(CMD_ERROR,message);
+        cerr << CMD_ERROR <<__FILE__ << __LINE__ << message << CMD_RESET << endl;
         return false;
     }
 }
@@ -434,25 +413,7 @@ void PluginManager::load_all_plugins()
             else
             {
                 // rang_print(CMD_ERROR, "DLL加载失败" + GetLastError());
-                // 参考https://learn.microsoft.com/zh-cn/windows/win32/debug/system-error-codes--0-499-
-                // 2 系统找不到指定的文件
-                DWORD error = GetLastError();
-                // 获取错误描述
-                LPVOID errorMsg;
-                FormatMessage(
-                    FORMAT_MESSAGE_ALLOCATE_BUFFER |
-                        FORMAT_MESSAGE_FROM_SYSTEM |
-                        FORMAT_MESSAGE_IGNORE_INSERTS,
-                    NULL,
-                    error,
-                    MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-                    (LPTSTR)&errorMsg,
-                    0, NULL);
-
-                printf("加载 DLL 失败！\n");
-                printf("错误代码: %d\n", error);
-                printf("错误描述: %s\n", (char *)errorMsg);
-                cerr << "DLL加载失败: " << error << endl;
+                show_last_error();
             }
         }
     }

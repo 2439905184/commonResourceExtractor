@@ -18,11 +18,10 @@ bool do_extract_with_plugin(CLI::App& app, bool isFileMode, bool isDirMode, stri
     if (isFileMode)
     {
         cout << CMD_DEBUG << "[debug]文件: " << fileName << " 输出到: " << outputDir << CMD_RESET << endl;
-        ExtensionInfo *info = match2(fileName);
         if (info == nullptr || info->operation == nullptr)
         {
-            cerr << CMD_ERROR << "main.cpp:138->无匹配插件!" << CMD_RESET << endl;
-            cerr << CMD_ERROR << "main.cpp:138->ExtensionInfo无operation函数!" << CMD_RESET << endl;
+            cerr << CMD_ERROR << __FILE__ << __LINE__ << "->无匹配插件!" << CMD_RESET << endl;
+            cerr << CMD_ERROR << __FILE__ << __LINE__ << "->ExtensionInfo无operation函数!" << CMD_RESET << endl;
             return false;
         }
         else if (info->plugin_handle == nullptr)
@@ -32,17 +31,22 @@ bool do_extract_with_plugin(CLI::App& app, bool isFileMode, bool isDirMode, stri
         }
         else
         {
-            cout << CMD_DEBUG << "[debug]" << __FILE__ << "文件与插件匹配成功!" << CMD_RESET << endl;
-            cout << CMD_DEBUG << "[debug]" << __FILE__ << "使用插件: " << info->plugin_name << CMD_RESET << endl;
-            // PluginManager pluginManager;
-            pluginManager.extract_file(fileName, outputDir, *info);
-            return true;
+            if(info->operation->extract_resource)
+            {
+                cout << CMD_DEBUG << "[debug]" << __FILE__ << "文件与插件匹配成功!" << CMD_RESET << endl;
+                cout << CMD_DEBUG << "[debug]" << __FILE__ << "使用插件: " << info->plugin_name << CMD_RESET << endl;
+                pluginManager.extract_file(fileName, outputDir, *info);
+                return true;
+            }
+            else{
+                cerr << CMD_DEBUG << "[error]" << __FILE__ << __LINE__ << "->插件与文件不匹配或者插件没有实现extract_resource函数！" << info->plugin_name << CMD_RESET << endl;
+                return false;
+            }
         }
     }
     else if (isDirMode)
     {
         cout << CMD_DEBUG << "[debug]目录模式: " << pathDir << " 输出到: " << outputDir << CMD_RESET << endl;
-        ExtensionInfo *info = match_dir(pathDir);
         if (info == nullptr || info->operation == nullptr)
         {
             cerr << CMD_ERROR << "[error]" << __FILE__ << __LINE__ << ">无匹配插件!" << CMD_RESET << endl;
@@ -56,9 +60,17 @@ bool do_extract_with_plugin(CLI::App& app, bool isFileMode, bool isDirMode, stri
         }
         else
         {
-            cout << CMD_DEBUG << "[debug]" << __FILE__ << __LINE__ << ":文件与插件匹配成功!" << CMD_RESET << endl;
-            pluginManager.extract_directory(pathDir, outputDir, *info);
-            return true;
+            if(info->operation->extract_directory)
+            {
+                cout << CMD_DEBUG << "[debug]" << __FILE__ << "文件与插件匹配成功!" << CMD_RESET << endl;
+                cout << CMD_DEBUG << "[debug]" << __FILE__ << "使用插件: " << info->plugin_name << CMD_RESET << endl;
+                pluginManager.extract_directory(pathDir, outputDir, *info);
+                return true;
+            }
+            else{
+                cerr << CMD_DEBUG << "[error]" << __FILE__ << __LINE__ << "->插件与文件不匹配或者插件没有实现extract_directory函数！" << info->plugin_name << CMD_RESET << endl;
+                return false;
+            }
         }
     }
     else if (isFileMode && isDirMode)
@@ -212,27 +224,32 @@ int main(int argc, char *argv[])
         // 检查是否提供了必要的参数 (-f 或 -p)
         bool hasFile = app.count("-f") > 0;
         bool hasPath = app.count("-p") > 0;
-        bool result = do_extract(app, hasFile, hasPath, fileName, pathDir, outputDir, pluginManager);
-        if (result)
-        {
-            cout << CMD_DEBUG << "main.cpp:178->[debug]已处理完毕!" << CMD_RESET << endl;
-        }
-        else{
-            cout << CMD_ERROR << "main.cpp->191->[debug]解包失败！" << result << CMD_RESET << endl;
-        }
+       
         
         if (verbose) {
             cout << "详细模式已启用" << endl;
         }
+        // 使用插件
         if(pluginName != "")
         {
             bool result = do_extract_with_plugin(app,hasFile,hasPath,fileName,pathDir,outputDir,pluginManager, pluginName);
             if (result)
             {
-                cout << CMD_DEBUG << "main.cpp:204->[debug]已处理完毕!" << CMD_RESET << endl;
+                cout << CMD_DEBUG << __FILE__ << __LINE__ << "->[debug]已处理完毕!" << CMD_RESET << endl;
             }
             else{
-                cout << CMD_ERROR << "main.cpp->207->[debug]解包失败！" << result << CMD_RESET << endl;
+                cout << CMD_ERROR << __FILE__ << __LINE__ << "->[debug]解包失败！" << result << CMD_RESET << endl;
+            }
+        }
+        else{
+            bool result = do_extract(app, hasFile, hasPath, fileName, pathDir, outputDir, pluginManager);
+            if (result)
+            {
+                cout << CMD_DEBUG << "[debug]" << __FILE__ << __LINE__ << "->已处理完毕!" << CMD_RESET << endl;
+            }
+            else
+            {
+                cout << CMD_ERROR << "[debug]" << __FILE__ << __LINE__ << "->解包失败！" << result << CMD_RESET << endl;
             }
         }
     } catch (const CLI::ParseError &e) {
