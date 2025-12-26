@@ -60,7 +60,8 @@ static int MYDAT_pck_extract_directory(std::string packageFile,std::string outpu
     if (!std::filesystem::exists(packageFile) || !std::filesystem::is_regular_file(packageFile))
     {
         std::string message = ".pck路径不存在或不是有效.pck文件: " + packageFile + "" + outputDir;
-        rang_print(CMD_ERROR,message);
+        std::cerr << "Error: " << message << std::endl;
+        // rang_print(CMD_ERROR,message);
         // std::cerr << CMD_ERROR << "目录不存在或不是有效目录: " << pluginDir << CMD_RESET << endl;
         return PLUGIN_EOPEN;
     }
@@ -118,7 +119,7 @@ extern "C" __declspec(dllexport) void show_plugin_info(struct plugin_information
 	    "1.0.0",				/* revision */
 	    "小沙盒工作室",				/* author */
 	    "2025-12-12 18:59",		/* date */
-		NULL
+		"插件名：MYDAT"
     };
 
     // 将信息复制到传入的结构体

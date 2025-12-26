@@ -70,15 +70,13 @@ target("commonResourceExtractor")
     -- add_linkdirs("bin/plugin")
     -- add_links("avg32","yu_ris","mydat")
     -- Windows 特定设置
+    if is_mode("debug") then
+        add_cxflags("-g")
+        add_cxflags("-O0")
+    end
     if is_plat("windows") then
-        --[[PSAPI（Process Status API）是Windows提供的一个API，用于获取进程状态信息。在获取进程模块信息（如枚举进程加载的模块）时，我们需要使用PSAPI中的函数，例如EnumProcessModules、GetModuleFileNameEx等。这些函数在psapi.h中声明，并需要链接psapi.lib库。
-
-但是，在获取当前进程的模块信息时，也可以使用Kernel32.dll中的函数，例如GetModuleFileName和GetModuleHandle。这些函数不需要额外链接psapi.lib。
-
-然而，如果我们想要枚举进程的所有模块（包括其他进程），就必须使用PSAPI。对于当前进程，我们也可以使用PSAPI，但通常使用Kernel32的函数更简单。
-
-注意：在Windows XP及更高版本中，PSAPI函数已经被合并到Kernel32中，所以实际上在链接时，我们可能不需要额外的库。但是为了确保兼容性，建议按照文档要求链接psapi.lib。]]
-        add_links("kernel32","psapi")
+        -- add_links("kernel32","psapi")
+        add_syslinks("kernel32","psapi")
         
     end
 target("myDatPackerMain")
@@ -94,7 +92,12 @@ target("yu_ris")
     set_kind("shared")
     set_targetdir("bin/plugin") 
     add_includedirs("include")
-    add_files("plugin/YU-RIS/YU-RIS.cpp","plugin_common.cpp")
+    add_includedirs("thirdparty/zlib-1.2.3-lib/include")
+    -- add_files("thirdparty/zlib-1.2.3-lib/src/zlib-1.2.3/*.c")
+    add_linkdirs("thirdparty/zlib-1.2.3-lib/dll")
+    add_links("zlib_mingw64_11.1.0_x64")
+    add_files("plugin/YU-RIS/YU-RIS.cpp","plugin_common.cpp","crc.cpp")
+    
 target("mydat")
     set_kind("shared")
     set_targetdir("bin/plugin") 

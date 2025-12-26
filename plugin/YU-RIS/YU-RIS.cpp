@@ -11,7 +11,7 @@
 #include "../../include/crstypes.h"
 #include "../../include/io_request.h"
 #include "../../include/crc.h"
-#include "../../include/zlib.h"
+#include "zlib.h"
 /* 所有的封包特定的数据结构都要放在这个#pragma段里 */
 #pragma pack (1)
 // β3：[0.256,0.271]
@@ -390,6 +390,7 @@ static bool YU_RIS_ypf_match(std::string fileName)
 static int YU_RIS_ypf_extract_directory(std::string fileName)
 {
     std::ifstream fin(fileName,std::ios::in | std::ios::binary);
+	return 0; // 占位
 }
 
 /* 封包索引项解析函数 */
@@ -620,6 +621,9 @@ static int YU_RIS_ypf_extract_resource(struct package *pkg,
 	}
 
 	if (!memcmp(ystb->magic, "YSTB", 4))
+	{
+		return 0; // 占位
+	}
 		/*ystb_decode(ystb, ystb_length, (BYTE **)&pkg_res->actual_data, 
 			&pkg_res->actual_data_length);
 	
@@ -936,8 +940,11 @@ static int YU_RIS_exe_match(struct package *pkg)
 		
 		BYTE *p = tmp;
 		for (off = 0; off < 0x1000000; off += 16) {
-			if (*(u32 *)p == 'RESY')
+			/*if (*(u32 *)p == 'RESY')
+			{
 				break;
+			}*/
+				
 			p += 16;
 		}
 		if (off != 0x1000000)

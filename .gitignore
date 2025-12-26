@@ -1,8 +1,10 @@
 *.exe
 *.dll
+*.o
+*.obj
 bin/
 build/
 .xmake/
 .vscode/
-zlib-1.2.3-lib/
 version.o
+ns封包.rar

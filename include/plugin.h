@@ -79,6 +79,7 @@ class PluginManager
     static void unload_all_plugins();
     static void load_all_plugins();
     void show_all_loaded_plugins();
+    ExtensionInfo* get_extension_info(const std::string& extName);
 };
 // 主程序调用的函数声明
 ExtensionInfo* match(std::string fileName);

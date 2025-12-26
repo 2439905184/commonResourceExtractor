@@ -1,0 +1,164 @@
+**关于 ZLIB1.DLL 的常见问题**
+
+本文档描述了 zlib 官方 DLL 构建版（名为 ZLIB1.DLL）的设计、原理和用法。如果您对 zlib 有一般性问题，请参阅 zlib 发行版中的 "FAQ" 文件，或访问以下位置：
+http://www.gzip.org/zlib/zlib_faq.html
+
+
+**1. 什么是 ZLIB1.DLL？如何获取它？**
+
+- ZLIB1.DLL 是 zlib 的官方 DLL 构建版。（请注意名称中的字符 '1'。）
+
+其预编译版本的链接可在 zlib 网站找到：
+http://www.zlib.org/
+
+链接到 ZLIB1.DLL 的应用程序可依赖以下规范：
+
+*   导出的符号仅定义在官方 zlib 源代码发行版的 "zlib.h" 和 "zlib.def" 文件中。
+*   符号通过名称导出，而非序号。
+*   导出的名称未经修饰。
+*   函数的调用约定是 "C"（CDECL）。
+*   ZLIB1.DLL 二进制文件链接到 MSVCRT.DLL。
+
+包含 ZLIB1.DLL 的归档文件同时包含编译好的测试程序，这些程序必须在有效的 ZLIB1.DLL 构建版下运行。建议从 zlib 网站下载预构建的 DLL，而非自行构建，以避免您的编译器和构建设置可能引入的不兼容问题。如果您确实需要自行构建 DLL，请确保其符合上述所有要求，并能与原始 ZLIB1.DLL 发行版捆绑的预编译测试程序一起运行。
+
+如果因任何原因您需要构建一个不兼容的 DLL，请使用不同的文件名。
+
+
+**2. 为什么将 DLL 的名称更改为 ZLIB1.DLL？旧的 ZLIB.DLL 怎么了？**
+
+- 旧的 ZLIB.DLL（构建于 zlib-1.1.4 或更早版本）需要与静态构建不兼容的编译设置。这些 DLL 设置本应通过包含 "zlib.h" 之前定义宏 ZLIB_DLL 来启用。构建时错误地处理此宏会被静默接受，导致两个主要问题：
+
+*   旧的 makefile 中缺少 ZLIB_DLL 定义。许多人在构建 DLL 时未将其添加到构建选项中，导致网络上开始流传不兼容的 ZLIB.DLL 版本。
+*   当从使用静态库切换到使用 DLL 时，应用程序必须定义 ZLIB_DLL 宏并重新编译所有包含 zlib 函数调用的源代码。若未这样做，将生成无法与官方 ZLIB.DLL 构建版一起运行的二进制文件。
+
+我们预见的唯一解决方案是对 DLL 接口进行二进制不兼容的更改，以消除对 ZLIB_DLL 宏的依赖，并以不同的名称发布新的 DLL。
+
+我们选择了名称 ZLIB1.DLL，其中 '1' 表示 zlib 的主版本号。我们希望不再需要打破二进制兼容性，至少在 zlib-1.x 系列的生命周期内是如此。
+
+ZLIB_DLL 宏仍然存在，它可以触发更高效的 DLL 构建和使用，但兼容性不再依赖于它。
+
+
+**3. 我能否从新的 zlib 源代码构建 ZLIB.DLL，并替换旧的、基于 zlib-1.1.4 或更早版本构建的 ZLIB.DLL？**
+
+- 原则上，您可以通过给宏 ZEXPORT 和 ZEXPORTVA 分配调用约定关键字来实现。但实际上，这取决于您所说的"旧 ZLIB.DLL"是哪种，因为旧 DLL 存在多个互不兼容的版本。您首先需要找出您特定的 ZLIB.DLL 构建使用了哪种调用约定，并在新的构建中使用相同的约定。如果您不明白这意味着什么，最好保持旧 DLL 不变。
+
+
+**4. 我能否使用新的 zlib 接口编译我的应用程序，并将其链接到旧的、基于 zlib-1.1.4 或更早版本构建的 ZLIB.DLL？**
+
+- 官方答案是"不行"；实际情况再次取决于您拥有哪种 ZLIB.DLL。即使您运气好，这种做法也是不可靠的。
+
+如果您重新构建应用程序并打算使用较新版本（1.1.4 之后）的 zlib，强烈建议将其链接到新的 ZLIB1.DLL。
+
+
+**5. 为什么 zlib 符号通过名称而非序号导出？**
+
+- 虽然通过序号导出符号速度稍快，但有风险。在维护或使用包含序号的 DEF 文件时出现的任何小差错都可能导致不兼容的构建和令人沮丧的崩溃。简而言之，通过序号导出符号的好处不足以证明其风险。
+
+从技术上讲，可以在 DEF 文件中维护序号，同时仍通过名称导出符号。每个 DLL 中都有序号，即使 DLL 启动时执行的动态链接会搜索名称，序号也可以作为提示以加速名称查找。但是，如果 DEF 文件包含序号，Microsoft 链接器会自动构建一个导入库，导致链接到它的可执行文件使用那些序号而不是名称。有趣的是，Win32 的 GNU 链接器没有这个问题。
+
+如果源代码文件中的导出符号带有 "__declspec(dllexport)" 属性，则可以避免使用 DEF 文件。您可以在 zlib 中通过预定义 ZLIB_DLL 宏来实现这一点。
+
+
+**6. 我看到 ZLIB1.DLL 函数使用 "C"（CDECL）调用约定。为什么不使用 STDCALL 约定？STDCALL 是 Win32 的标准约定，我在我的 Visual Basic 项目中需要它！**
+
+（为便于阅读，我们使用 CDECL 指代由 "__cdecl" 关键字触发的约定，STDCALL 指代由 "__stdcall" 触发的约定，FASTCALL 指代由 "__fastcall" 触发的约定。）
+
+- 大多数原生 Windows API 函数（不带可变参数）确实使用 WINAPI 约定（在 Win32 中转换为 STDCALL），但标准 C 函数使用 CDECL。如果用户应用程序本质上与 Windows API 紧密相关（例如，它调用 CreateFile() 等原生 Windows API 函数），有时将其自身函数修饰为 WINAPI 是有意义的。但如果 ANSI C 或 POSIX 可移植性是一个目标（例如，它调用 fopen() 等标准 C 函数），为了仅使用户函数符合 STDCALL 约定而要求包含 <windows.h> 或使用非 ANSI 结构，并不是一个明智的决定。
+
+zlib 提供的功能不属于"Windows 功能"类别，更像是"C 功能"。
+
+从技术上讲，STDCALL 并不差；实际上，它比 CDECL 稍快，并且与 CDECL 一样适用于可变参数函数。不幸的是，尽管在 Windows API 中使用了 STDCALL，它并不是 Windows 下运行的 C 编译器的默认约定。问题的根源深植于不安全的 K&R 风格函数原型（未指定参数类型）中；但这是另一天的另一个故事。
+
+剩下的一个事实是：CDECL 是默认约定。即使 C 头文件中的函数原型硬编码了显式约定，也可能会出现问题。在用户回调中必须暴露调用约定就是这些问题之一。
+
+调用约定问题在使用其他编程语言调用 zlib 时也很重要。其中一些语言，如 Ada（GNAT）和 Fortran（GNU G77），其 C 绑定最初是在 Unix 上实现的，并依赖于 C 调用约定。另一方面，Microsoft Visual Basic 的 .NET 之前版本要求 STDCALL，而 Borland Delphi 更喜欢（尽管不要求）FASTCALL。
+
+为了公平对待 zlib 在 C 编程语言之外的所有可能用途，我们选择了默认的 "C" 约定。任何对不同的绑定或约定感兴趣的人，我们鼓励他们维护专门的项目。zlib 发行版中的 "contrib/" 目录已经包含了一些外部绑定，例如 Ada、C++ 和 Delphi。
+
+
+**7. 我的 Visual Basic 项目需要一个 DLL。我该怎么办？**
+
+- 在构建 DLL 和用户应用程序时（除了在 Visual Basic 中使用 DLL 时不需要定义任何东西），在包含 "zlib.h" 之前定义宏 ZLIB_WINAPI。ZLIB_WINAPI 宏将切换到 WINAPI（STDCALL）约定。这个 DLL 的名称必须与官方的 ZLIB1.DLL 不同。
+
+Gilles Vollant 贡献了一个名为 ZLIBWAPI.DLL 的构建，它开启了 ZLIB_WINAPI 宏，并内置了 minizip 功能。更多信息请参阅 zlib 发行版中 "contrib/vstudio/readme.txt" 文件内的说明。
+
+
+**8. 我需要在 Microsoft .NET 项目中使用 zlib。我该怎么办？**
+
+- Henrik Ravn 贡献了一个围绕 zlib 的 .NET 包装器。请查看 zlib 发行版中的 contrib/dotzlib/ 目录。
+
+
+**9. 如果我的应用程序使用 ZLIB1.DLL，是否需要将其链接到 MSVCRT.DLL？为什么？**
+
+- 这不是必需的，但如果您的应用程序使用 ZLIB1.DLL，建议将其链接到 MSVCRT.DLL。
+
+参与同一进程并使用 C 运行时库（即调用标准 C 函数）的可执行文件（.EXE、.DLL 等）必须链接到相同的库。Win32 系统中有多个库：CRTDLL.DLL、MSVCRT.DLL、静态 C 库等。由于 ZLIB1.DLL 链接到 MSVCRT.DLL，依赖它的可执行文件也应链接到 MSVCRT.DLL。
+
+
+**10. 为什么您说 ZLIB1.DLL 和我的应用程序应该链接到相同的 C 运行时（CRT）库？我将我的应用程序和我的 DLL 链接到了不同的 C 库（例如，我的应用程序链接到静态库，我的 DLL 链接到 MSVCRT.DLL），一切运行正常。**
+
+- 如果一个用户库只调用纯 Win32 API（可通过 <windows.h> 和相关头文件访问），其 DLL 构建版在任何上下文中都能工作。但如果此库调用标准 C API，事情就变得更复杂。
+
+Win32 系统中只有一个 Win32 库。该库中的每个函数都驻留在单个 DLL 模块中，可以安全地从任何地方调用。另一方面，C 库有多个版本，每个版本都有其独立的内部状态。调用标准 C 函数的独立可执行文件和用户 DLL 必须链接到 C 运行时（CRT）库，无论是静态的还是共享的（DLL）。混合发生在当可执行文件（不一定是独立的）和 DLL 链接到不同的 CRT，并且两者在同一进程中运行时。
+
+混合多个 CRT 是可能的，只要它们的内部状态保持完整。Microsoft 知识库文章 KB94248 "HOWTO: Use the C Run-Time" 和 KB140584 "HOWTO: Link with the Correct C Run-Time (CRT) Library" 提到了混合可能引发的问题。
+
+如果混合对您有效，那是因为您的应用程序和 DLL 避免了破坏每个 CRT 的内部状态，可能是通过仔细的设计，也可能是运气好。
+
+另请注意，将 ZLIB1.DLL 链接到非 Microsoft 的 CRT（例如 Borland 提供的 CRT）会引起类似的问题。
+
+
+**11. 为什么将 ZLIB1.DLL 链接到 MSVCRT.DLL？**
+
+- MSVCRT.DLL 存在于每个安装了新服务包的 Windows 95 上，或安装了 Microsoft Internet Explorer 4 或更高版本的 Windows 95 上，以及所有其他 Windows 4.x 或更高版本（Windows 98、Windows NT 4 或更高版本）。它是可自由分发的；如果系统中不存在，可以从 Microsoft 或其他软件提供商处免费下载。
+
+MSVCRT.DLL 不存在于原始的 Windows 95 上这一事实并不是大问题。如今 Windows 95 已很少见，Microsoft 很久以前就停止了对它的支持，许多来自不同供应商（包括 Microsoft）的最新应用程序甚至无法在其上运行。此外，没有哪个认真的用户会在没有安装适当更新的情况下运行 Windows 95。
+
+
+**12. 为什么不将 ZLIB1.DLL 链接到 <<我喜欢的 C 运行时库>>？**
+
+- 我们考虑并放弃了以下替代方案：
+
+*   将 ZLIB1.DLL 链接到静态 C 库（LIBC.LIB 或 LIBCMT.LIB）不是一个好选择。人们使用 DLL 主要是为了节省磁盘空间。如果您将程序链接到静态 C 库，您也可以考虑将 zlib 静态链接进去。
+*   将 ZLIB1.DLL 链接到 CRTDLL.DLL 看起来很有吸引力，因为 CRTDLL.DLL 存在于每个 Win32 安装中。不幸的是，它存在一系列问题：不能与 Microsoft 的 C++ 库正常工作，不提供 64 位文件偏移支持（等等），并且 Microsoft 很久以前就停止了对它的支持。
+*   将 ZLIB1.DLL 链接到随 Microsoft .NET 平台和 Visual C++ 7.0/7.1 提供的 MSVCR70.DLL 或 MSVCR71.DLL，会引发与 ZLIB1.DLL 作为系统组件的状态相关的问题。根据 Microsoft 知识库文章 KB326922 "INFO: Redistribution of the Shared C Runtime Component in Visual C++ .NET"，MSVCR70.DLL 和 MSVCR71.DLL 不应作为系统 DLL 使用，因为它们可能与 MSVCRT.DLL 冲突。相反，应用程序的安装程序应将这些 DLL（如果需要）放置在应用程序的私有目录中。如果 ZLIB1.DLL 依赖于非系统运行时，它就不能作为可分发的系统组件。
+*   将 ZLIB1.DLL 链接到非 Microsoft 运行时，如 Borland 或 Cygwin 的运行时，会引发与这些运行时在 Win32 系统上可靠存在的问题。更简单的方法是将 zlib 的 DLL 构建留给分发这些运行时的人，他们可以按照问题 14 的答案中的说明进行操作。
+
+
+**13. 如果 ZLIB1.DLL 不能链接到 MSVCR70.DLL 或 MSVCR71.DLL，我如何在 Microsoft Visual C++ 7.0（Visual Studio .NET）或更新版本中构建/使用 ZLIB1.DLL？**
+
+- 由于 Microsoft 知识库文章 KB326922（见上一答案）中解释的问题，随 VC7 环境提供的 C 运行时不再被视为系统组件。也就是说，不应假设此运行时存在或可以安装在系统目录中。由于 ZLIB1.DLL 应是一个系统组件，它可能不能依赖于非系统组件。
+
+要在 VC7 中将 ZLIB1.DLL 和您的应用程序链接到 MSVCRT.DLL，您需要 Visual C++ 6.0 或更早版本的库。如果您手头没有这个库，最好不使用 ZLIB1.DLL。
+
+我们希望未来 Microsoft 会提供一种方法，允许在 Visual C++ 环境中构建链接到适当系统运行时的应用程序。在此之前，您有几种替代方案，例如静态链接 zlib。如果您的应用程序需要动态链接，您可以按照问题 14 答案中的说明进行操作。
+
+
+**14. 我需要将我自己的 DLL 构建链接到不同于 MSVCRT.DLL 的 CRT。我该怎么办？**
+
+- 请随意从 zlib 源代码重新构建 DLL，并按您想要的方式链接。但是，您应该明确声明您的构建是非官方的。您应给它一个不同的文件名，并且/或者将其安装在仅供您的应用程序访问的私有目录中，对其他人不可见（例如，不在 SYSTEM 或 SYSTEM32 目录中，也不在 PATH 中）。否则，您的构建可能与链接到官方构建的应用程序冲突。
+
+例如，在 Cygwin 中，zlib 链接到 Cygwin 运行时 CYGWIN1.DLL，并以名称 CYGZ.DLL 分发。
+
+
+**15. 我是否可以加入我认为有用的额外代码片段，将其链接到 ZLIB1.DLL 中并导出它们？**
+
+- 不可以。合法的 ZLIB1.DLL 构建不得包含非源自官方 zlib 源代码的代码。但您可以创建自己的私有 DLL 构建，使用不同的文件名，如上一答案所建议。
+
+例如，zlib 是随 Borland Delphi 和 C++ Builder 分发的 VCL 库的一部分。VCL 的 DLL 构建是一个可分发文件，名为 VCLxx.DLL。
+
+
+**16. 我是否可以通过在编译时启用 NO_GZCOMPRESS 或 NO_GZIP 等宏来从 ZLIB1.DLL 中移除某些功能？**
+
+- 不可以。合法的 ZLIB1.DLL 构建必须提供官方 zlib 源代码中实现的完整 zlib 功能。但您可以创建自己的私有 DLL 构建，使用不同的文件名，如上一答案所建议。
+
+
+**17. 我制作了自己的 ZLIB1.DLL 构建。我可以测试其合规性吗？**
+
+- 我们更希望您从 zlib 网站下载官方的 DLL。如果您需要此 DLL 提供某些特定功能，可以将您的建议发送到 zlib 邮件列表。
+
+但是，如果您确实自行重新构建了 DLL，可以使用 DLL 发行版中的测试程序来运行它。运行这些测试程序不能保证合规性，但失败可能意味着检测到问题。
+
+**
+
+本文档由 Cosmin Truta <cosmint@cs.ubbcluj.ro> 撰写和维护

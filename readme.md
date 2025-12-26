@@ -5,19 +5,20 @@
 2. 安装xmake
 3. xmake build
 
+需要32位请手动编译
+
 ## 使用
-```
-"commonResourceExtractor.exe [参数]"
-"commonResourceExtractor.exe --list 显示所有已安装插件信息"
-"commonResourceExtractor.exe --version 显示版本信息"
-"commonResourceExtractor.exe -V 显示版本信息"
-"commonResourceExtractor.exe -f 指定要转换的单个文件"
-"commonResourceExtractor.exe -p 指定要批量转换的目录"
-"commonResourceExtractor.exe -o 指定输出的目录（默认output）"
-"commonResourceExtractor.exe --verbose是否开启详细输出"
-"commonResourceExtractor.exe -f [fileName]"
-"commonResourceExtractor.exe -f [fileName] -o [outputDirectory]"
-"commonResourceExtractor.exe -p [dirName] -o [outputDirectory] --verbose"
+```bash
+commonResourceExtractor.exe [参数]
+commonResourceExtractor -f 指定要转换的单个文件
+commonResourceExtractor -p 指定要批量转换的目录
+commonResourceExtractor -o 指定输出的目录（默认output）
+commonResourceExtractor -P 使用特定的插件解包（插件名不包含lib前缀和.dll后缀）
+commonResourceExtractor --plugin 使用特定的插件解包（插件名不包含lib前缀和.dll后缀）"
+commonResourceExtractor --list 显示所有已安装插件信息
+commonResourceExtractor --version 显示版本信息
+commonResourceExtractor -V 显示版本信息
+commonResourceExtractor --verbose是否开启详细输出"
 ```
 ## 关于dll插件的开发
 1. 参考plugin/MYDAT/MYDAT.cpp

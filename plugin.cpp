@@ -20,7 +20,8 @@ const char *PLUGIN_DIR = "plugin";
 // 主程序接口函数
 void PluginManager::show_all_loaded_plugins()
 {
-    rang_print(CMD_DEBUG,"[debug]plugin.cpp:22->已加载的插件列表: ");
+    // rang_print(CMD_DEBUG,"[debug]plugin.cpp:22->已加载的插件列表: ");
+    cout << CMD_DEBUG << "[debug]plugin.cpp:22->已加载的插件列表: " << CMD_RESET << endl;
     for (auto it = g_extensions.begin(); it != g_extensions.end(); ++it)
     {
         cout << CMD_DEBUG << "插件: " << it->second.plugin_name << ", 扩展名: " << it->second.extension << ", 句柄: " << it->second.plugin_handle << CMD_RESET << endl;
@@ -139,9 +140,11 @@ int PluginManager::add_extension(struct plugin *plugin,
     // 添加到映射表
     string extKey = extension;
     transform(extKey.begin(), extKey.end(), extKey.begin(), ::toupper);
-    g_extensions[extKey] = info;
+    // g_extensions[extKey] = info;
+    g_extensions[plugin_name] = info;
     string message = "[debug][插件管理器] 注册扩展名: " + extKey;
-    rang_print(CMD_DEBUG,message);
+    cout << CMD_DEBUG << message << CMD_RESET << endl;
+    // rang_print(CMD_DEBUG,message);
     // cout << "[debug][插件管理器] 注册扩展名: " << extension;
     if(!info.replace_extension.empty())
     {
@@ -150,6 +153,17 @@ int PluginManager::add_extension(struct plugin *plugin,
     cout << " (flags: " << flags << ")" << endl;
 
     return 0;
+}
+// 获得单个插件实例 //extName改pluginName
+ExtensionInfo* PluginManager::get_extension_info(const std::string& pluginName)
+{
+    auto it = g_extensions.find(pluginName);
+    if (it != g_extensions.end()) {
+        rang_print(CMD_DEBUG,"[debug][插件管理器]获得的插件实例: ", pluginName , " 的信息...");
+        // cout << "[debug][插件管理器] 获取扩展名: " << extName << " 的信息..." << endl;
+        return &(it->second);  // 假设g_extensions是map类型，返回value的指针
+    }
+    return nullptr;  // 查找失败时返回空指针
 }
 // 提取单个封包文件
 bool PluginManager::extract_file(std::string& packagePath, std::string& outputDir, ExtensionInfo &info)
@@ -160,21 +174,23 @@ bool PluginManager::extract_file(std::string& packagePath, std::string& outputDi
         int result = info.operation->extract_resource(packagePath, outputDir);
         if (result == PLUGIN_SUCCESS)
         {
-            rang_print(CMD_SUCCESS,"plugin.cpp:250->资源提取成功");
+            // rang_print(CMD_SUCCESS,"plugin.cpp:250->资源提取成功");
+            cout << CMD_SUCCESS << "plugin.cpp:250->资源提取成功" << CMD_RESET << endl;
             // cout << "资源提取成功" << endl;
             return true;
         }
         else
         {
-            rang_print(CMD_ERROR,"plugin.cpp:250->资源提取失败，错误码");
+            cout << CMD_SUCCESS << "plugin.cpp:250->资源提取失败，错误码" << CMD_RESET << endl;
             cout << result << endl;
             // cerr << "资源提取失败，错误码: " << result << endl;
             return false;
         }
     }
     else{
-        std::string message =" 未找到资源提取函数: extract_resource";
-        rang_print(CMD_ERROR,message);
+        std::string message ="未找到资源提取函数: extract_resource";
+        cout << CMD_ERROR << message << CMD_RESET << endl;
+        // rang_print(CMD_ERROR,message);
         return false;
     }
 }
