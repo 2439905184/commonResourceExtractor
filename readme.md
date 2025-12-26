@@ -6,6 +6,9 @@
 3. xmake build
 
 需要32位请手动编译
+## 切换debug release
+1. xmake f -m release
+2. xmake f -m debug
 
 ## 使用
 ```bash

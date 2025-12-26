@@ -1,5 +1,5 @@
 set_project("commonResourceExtractor")
-set_version("0.5.5")
+set_version("0.6.4")
 -- 设置其他配置变量
 set_configvar("PROJECT_NAME", "commonResourceExtractor")
 set_configvar("PROJECT_DESCRIPTION", "commonResourceExtractor")
@@ -7,11 +7,10 @@ set_configvar("PROJECT_COMPANY", "littlesandbox")
 set_configvar("PROJECT_COPYRIGHT", "Copyright  2025 littlesandbox")
 
 -- 解析版本号
-local version = get_config("version") or "0.5.5"
+local version = get_config("version") or "0.6.4"
 local major, minor, patch = version:match("(%d+)%.(%d+)%.(%d+)")
 
 add_rules("mode.debug", "mode.release")
-
 -- 定义自动生成版本文件的规则
 rule("version.files")
     before_build(function (target)
@@ -24,8 +23,8 @@ rule("version.files")
             ["@PROJECT_NAME@"] = get_config("PROJECT_NAME"),
             ["@PROJECT_VERSION@"] = version,
             ["@PROJECT_VERSION_MAJOR@"] = major or "0",
-            ["@PROJECT_VERSION_MINOR@"] = minor or "5",
-            ["@PROJECT_VERSION_PATCH@"] = patch or "5",
+            ["@PROJECT_VERSION_MINOR@"] = minor or "6",
+            ["@PROJECT_VERSION_PATCH@"] = patch or "4",
             ["@PROJECT_DESCRIPTION@"] = get_config("PROJECT_DESCRIPTION"),
             ["@PROJECT_COMPANY@"] = get_config("PROJECT_COMPANY"),
             ["@PROJECT_COPYRIGHT@"] = get_config("PROJECT_COPYRIGHT"),
@@ -57,7 +56,15 @@ rule("version.files")
         print("已生成版本文件: " .. h_file)
         print("已生成资源文件: " .. rc_file)
     end)
-
+rule("removeAImportLib")
+    set_extensions(".a")
+    after_build(function(target)
+    local import_libs = os.files(target:targetdir() .. "/*.a")
+    for _, file in ipairs(import_libs) do
+        os.rm(file)
+        print("删除导入库："..file)
+    end
+    end)
 target("commonResourceExtractor")
     --set_toolchains("mingw")
     -- set_toolset("rc","windres","D:/mingw64/bin/windres.exe")
@@ -67,22 +74,19 @@ target("commonResourceExtractor")
     add_rules("version.files")
     -- 添加源文件
     add_files("main.cpp", "plugin.cpp","rang_print.cpp","Global.cpp","utils.cpp")
-    -- add_linkdirs("bin/plugin")
-    -- add_links("avg32","yu_ris","mydat")
+    add_linkdirs("thirdparty/drmingw")
+    add_links("exchndl")
+    add_ldflags("-static-libgcc")
+    add_ldflags("-static-libstdc++")
     -- Windows 特定设置
     if is_mode("debug") then
         add_cxflags("-g")
         add_cxflags("-O0")
-         -- AddressSanitizer 配置
+        -- AddressSanitizer 配置
         -- add_cxflags("-fsanitize=address")
         -- add_cxflags("-fno-omit-frame-pointer")
         -- add_cxflags("-fno-optimize-sibling-calls")
-        
-        -- add_ldflags("-fsanitize=address")
-        add_ldflags("-static-libgcc")
-        add_ldflags("-static-libstdc++")
-        add_linkdirs("thirdparty/drmingw")
-        add_links("exchndl")
+        -- add_ldflags("-fsanitize=address")    
         -- add_links("asan")
     end
     if is_plat("windows") then
@@ -99,6 +103,7 @@ target("avg32")
     set_targetdir("bin/plugin") 
     add_includedirs("include")
     add_files("plugin/AVG32/AVG32.cpp","string_utils.cpp")
+    add_rules("removeAImportLib")
 target("yu_ris")
     set_kind("shared")
     set_targetdir("bin/plugin") 
@@ -108,12 +113,28 @@ target("yu_ris")
     add_linkdirs("thirdparty/zlib-1.2.3-lib/dll")
     add_links("zlib_mingw64_11.1.0_x64")
     add_files("plugin/YU-RIS/YU-RIS.cpp","plugin_common.cpp","crc.cpp")
-    
+    add_rules("removeAImportLib")
 target("mydat")
     set_kind("shared")
     set_targetdir("bin/plugin") 
     add_includedirs("include")
     add_files("plugin/MYDAT/MYDAT.cpp","plugin_common.cpp","mydat_package_format.cpp","rang_print.cpp")
+    add_rules("removeAImportLib")
+task("publish")
+    set_menu{
+        usage = "xmake publish",
+        description = "zip publish",
+    }
+    on_run(function ()
+        import("core.base.option")
+        import("utils.archive")
+        local platform = os.host()
+        local arch = os.arch()
+        local zipname = string.format("bin/commonResourceExtractor-%s_%s_%s.zip", version, platform, arch)
+        print("正在打包到 " .. zipname)
+        archive.archive(zipname, {"bin/*"}, {curdir = "."})
+        print("打包完成！")
+    end)
 --
 -- If you want to known more usage about xmake, please see https://xmake.io
 --
