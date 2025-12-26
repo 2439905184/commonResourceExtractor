@@ -208,9 +208,18 @@ bool PluginManager::extract_directory(std::string &packagePath, std::string &out
                 // 统一转为小写扩展名进行匹配（处理大小写问题）
                 std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
                 std::cout << CMD_DEBUG << "[debug]找到封包文件: " << entry.path() << CMD_RESET << std::endl;
-                info.operation->extract_directory(entry.path().string(), outputDir);
+                int result = info.operation->extract_directory(entry.path().string(), outputDir);
+                if(result == PLUGIN_SUCCESS )
+                {
+                    return true;
+                }
+                else{
+                    std::cout << CMD_ERROR << "[debug]资源提取失败，错误码" << result << CMD_RESET << std::endl;
+                    return false;
+                }
             }
         }
+        return true; // 为了编辑器警告
     }
     else
     {
