@@ -1,3 +1,4 @@
+// 这个自定义封装存在一些问题 不要使用
 #include "include/rang_print.h"
 #include <cstdarg>
 #include <cstdio>

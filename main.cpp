@@ -32,8 +32,8 @@ bool do_extract_with_plugin(CLI::App& app, bool isFileMode, bool isDirMode, stri
         }
         else
         {
-            cout << CMD_DEBUG << "[debug]main.cpp:147->文件与插件匹配成功!" << CMD_RESET << endl;
-            cout << CMD_DEBUG << "[debug]main.cpp:148->使用插件: " << info->plugin_name << CMD_RESET << endl;
+            cout << CMD_DEBUG << "[debug]" << __FILE__ << "文件与插件匹配成功!" << CMD_RESET << endl;
+            cout << CMD_DEBUG << "[debug]" << __FILE__ << "使用插件: " << info->plugin_name << CMD_RESET << endl;
             // PluginManager pluginManager;
             pluginManager.extract_file(fileName, outputDir, *info);
             return true;
@@ -45,24 +45,20 @@ bool do_extract_with_plugin(CLI::App& app, bool isFileMode, bool isDirMode, stri
         ExtensionInfo *info = match_dir(pathDir);
         if (info == nullptr || info->operation == nullptr)
         {
-            cerr << CMD_ERROR << "main.cpp:155->无匹配插件!" << CMD_RESET << endl;
-            cerr << CMD_ERROR << "main.cpp:156->ExtensionInfo无operation函数!" << CMD_RESET << endl;
+            cerr << CMD_ERROR << "[error]" << __FILE__ << __LINE__ << ">无匹配插件!" << CMD_RESET << endl;
+            cerr << CMD_ERROR << "[error]" << __FILE__ << __LINE__ << "->ExtensionInfo无operation函数!" << CMD_RESET << endl;
             return false;
         }
         else if (info->plugin_handle == nullptr)
         {
-            cerr << CMD_ERROR << "插件句柄为空!" << CMD_RESET << endl;
+            cerr << CMD_ERROR <<"[error]" << __FILE__ << __LINE__ << "插件句柄为空!" << CMD_RESET << endl;
             return false;
         }
         else
         {
-            cout << CMD_DEBUG << "[debug]main.cpp:文件与插件匹配成功!" << CMD_RESET << endl;
+            cout << CMD_DEBUG << "[debug]" << __FILE__ << __LINE__ << ":文件与插件匹配成功!" << CMD_RESET << endl;
             pluginManager.extract_directory(pathDir, outputDir, *info);
             return true;
-            // for(auto& file : Global::toProcessPackageFiles)
-            // {
-            //     pluginManager.extract_directory(file, outputDir, *info);
-            // }
         }
     }
     else if (isFileMode && isDirMode)

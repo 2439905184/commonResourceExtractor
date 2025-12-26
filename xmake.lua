@@ -66,7 +66,7 @@ target("commonResourceExtractor")
     -- 添加版本文件规则
     add_rules("version.files")
     -- 添加源文件
-    add_files("main.cpp", "plugin.cpp","rang_print.cpp","Global.cpp")
+    add_files("main.cpp", "plugin.cpp","rang_print.cpp","Global.cpp","utils.cpp")
     -- add_linkdirs("bin/plugin")
     -- add_links("avg32","yu_ris","mydat")
     -- Windows 特定设置
