@@ -350,6 +350,14 @@ ExtensionInfo* PluginManager::match_file_in_dir(std::string &dirName)
     }
     return returnInfo;
 }
+vector<HMODULE> PluginManager::get_all_plugins_g_loaded_plugins()
+{
+    return g_loaded_plugins;
+}
+map<string, ExtensionInfo> PluginManager::get_all_plugins_g_extensions()
+{
+    return g_extensions;
+}
 void PluginManager::load_all_plugins()
 {
     cout << CMD_DEBUG << "[debug]开始加载插件，目录: " << PLUGIN_DIR << CMD_RESET << endl;
@@ -362,13 +370,15 @@ void PluginManager::load_all_plugins()
     {
         string dllPath = entry.path().string();
         string message = "[debug][插件管理器] 找到DLL文件: " + dllPath;
-        rang_print(CMD_DEBUG, message);
+        cout << message << endl;
+        // rang_print(CMD_DEBUG, message);
 
         HMODULE plugin = LoadLibraryA(dllPath.c_str());
         if (plugin)
         {
             g_loaded_plugins.push_back(plugin);
-            rang_print(CMD_DEBUG, "[debug]DLL加载成功: ");
+            cout << "[debug]DLL加载成功" << endl;
+            // rang_print(CMD_DEBUG, "[debug]DLL加载成功: ");
             // 获取注册函数
             register_plugin_t register_func =
                 (register_plugin_t)GetProcAddress(plugin, "register_plugin");
@@ -412,8 +422,26 @@ void PluginManager::load_all_plugins()
         }
         else
         {
-            rang_print(CMD_ERROR, "DLL加载失败" + GetLastError());
-            // cerr << "DLL加载失败: " << GetLastError() << endl;
+            // rang_print(CMD_ERROR, "DLL加载失败" + GetLastError());
+            // 参考https://learn.microsoft.com/zh-cn/windows/win32/debug/system-error-codes--0-499-
+            DWORD error = GetLastError();
+            // 获取错误描述
+            LPVOID errorMsg;
+            FormatMessage(
+                FORMAT_MESSAGE_ALLOCATE_BUFFER | 
+                FORMAT_MESSAGE_FROM_SYSTEM |
+                FORMAT_MESSAGE_IGNORE_INSERTS,
+                NULL,
+                error,
+                MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+                (LPTSTR)&errorMsg,
+                0, NULL);
+            
+            printf("加载 DLL 失败！\n");
+            printf("错误代码: %d\n", error);
+            printf("错误描述: %s\n", (char*)errorMsg);
+            cerr << "DLL加载失败: " << error << endl;
+
         }
     }
 }

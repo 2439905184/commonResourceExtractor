@@ -7,51 +7,11 @@
 #include "include/plugin.h"
 #include "include/CLI11.hpp"
 #include "include/global.h"
+#include "thirdparty/drmingw/exchndl.h"
 #include "version.h"
 
 using namespace std;
 namespace fs = std::filesystem;
-vector<HMODULE> loaded_plugins;
-
-static void search_plugins_and_show_info(const string& pluginDir) {
-    if (!fs::exists(pluginDir) || !fs::is_directory(pluginDir)) {
-        cerr << CMD_ERROR << "目录不存在或不是有效目录: " << pluginDir << CMD_RESET << endl;
-        return;
-    }
-    
-    for (const auto& entry : fs::directory_iterator(pluginDir)) {
-        if (entry.is_regular_file() && entry.path().extension() == ".dll") {
-            string dllPath = entry.path().string();
-            cout << CMD_DEBUG << "[debug]找到DLL文件: " << dllPath << CMD_RESET << endl;
-            
-            HMODULE plugin = LoadLibraryA(dllPath.c_str());
-            if (plugin) {
-                loaded_plugins.push_back(plugin);
-                cout << CMD_SUCCESS << "DLL加载成功: " << dllPath << CMD_RESET << endl;                    
-                
-                // 获取插件信息
-                show_plugin_info_t info_func = 
-                    (show_plugin_info_t)GetProcAddress(plugin, "show_plugin_info");
-                
-                if (info_func) {
-                    struct plugin_information info;
-                    info_func(&info);
-                    cout << "插件信息:" << endl;
-                    cout << "  系统: " << info.system << endl;
-                    cout << "  版本: " << info.revision << endl;
-                    cout << "  作者: " << info.author << endl;
-                    cout << "  支持: " << info.package << endl;
-                    cout << endl;
-                } else {
-                    cout << CMD_ERROR << "  警告: 未找到插件信息函数" << CMD_RESET << endl;
-                }
-                
-            } else {
-                cerr << CMD_ERROR << "DLL加载失败: " << GetLastError() << CMD_RESET << endl;
-            }
-        }
-    }
-}
 bool do_extract_with_plugin(CLI::App& app, bool isFileMode, bool isDirMode, string fileName, string pathDir, string outputDir, PluginManager pluginManager, string pluginName)
 {
     ExtensionInfo* info = pluginManager.get_extension_info(pluginName);
@@ -184,7 +144,16 @@ bool do_extract(CLI::App& app, bool isFileMode, bool isDirMode, string fileName,
         return false;
     }
 }
-int main(int argc, char *argv[]) {
+void clean_all_dll(PluginManager pluginManager)
+{
+    for (HMODULE plugin : pluginManager.get_all_plugins_g_loaded_plugins())
+    {
+        FreeLibrary(plugin);
+    }
+}
+int main(int argc, char *argv[]) 
+{
+    ExcHndlInit();
     if(argc == 1) {
         cout << "commonResourceExtractor [参数]" << endl;
         cout << "commonResourceExtractor -f [fileName]" << endl;
@@ -218,9 +187,10 @@ int main(int argc, char *argv[]) {
     app.add_flag("-V,--version", show_version, "显示版本信息");
     app.add_flag("--list", listPlugins, "显示所有已安装插件信息");
     
+    PluginManager pluginManager;
     try {
         app.parse(argc, argv);
-        PluginManager pluginManager;
+        
         std::cout << CMD_DEBUG << "main.cpp:89->[debug]正在加载插件..." << CMD_RESET << std::endl;
         pluginManager.load_all_plugins();
         pluginManager.show_all_loaded_plugins();
@@ -237,11 +207,9 @@ int main(int argc, char *argv[]) {
         
         if(listPlugins) {
             cout << "已安装的插件列表:" << endl;
-            search_plugins_and_show_info("plugin");
-            // 清理加载的 DLL
-            for (HMODULE plugin : loaded_plugins) {
-                FreeLibrary(plugin);
-            }
+            // search_plugins_and_show_info("plugin");
+            pluginManager.show_all_loaded_plugins();
+            //clean_all_dll(pluginManager);
             return 0; // 显示插件信息后退出
         }
         
@@ -271,58 +239,13 @@ int main(int argc, char *argv[]) {
                 cout << CMD_ERROR << "main.cpp->207->[debug]解包失败！" << result << CMD_RESET << endl;
             }
         }
-        /*
-        if (hasFile) {
-            cout << CMD_DEBUG << "[debug]文件: " << fileName << " 输出到: " << outputDir << CMD_RESET << endl;
-            ExtensionInfo* info = match2(fileName);
-            if(info == nullptr || info->operation == nullptr)
-            {
-                cerr << CMD_ERROR << "main.cpp:138->无匹配插件!" << CMD_RESET << endl;
-                cerr << CMD_ERROR << "main.cpp:138->ExtensionInfo无operation函数!" << CMD_RESET << endl;
-            }
-            else if(info->plugin_handle == nullptr) 
-            {
-                 cerr << CMD_ERROR << "插件句柄为空!" << CMD_RESET << endl;
-            }
-            else{
-                cout << CMD_DEBUG << "[debug]main.cpp:147->文件与插件匹配成功!" << CMD_RESET << endl;
-                cout << CMD_DEBUG << "[debug]main.cpp:148->使用插件: " << info->plugin_name << CMD_RESET << endl;
-                // PluginManager pluginManager;
-                pluginManager.extract_file(fileName, outputDir, *info);
-            }
-        } else if (hasPath)
-        {
-            cout << CMD_DEBUG << "[debug]目录模式: " << pathDir << " 输出到: " << outputDir << CMD_RESET << endl;
-            ExtensionInfo* info = match_dir(pathDir);
-            if (info == nullptr || info->operation == nullptr)
-            {
-                cerr << CMD_ERROR << "main.cpp:155->无匹配插件!" << CMD_RESET << endl;
-                cerr << CMD_ERROR << "main.cpp:156->ExtensionInfo无operation函数!" << CMD_RESET << endl;
-            }
-            else if(info->plugin_handle == nullptr) 
-            {
-                 cerr << CMD_ERROR << "插件句柄为空!" << CMD_RESET << endl;
-            }
-            else
-            {
-                cout << CMD_DEBUG << "[debug]main.cpp:文件与插件匹配成功!" << CMD_RESET << endl;
-                pluginManager.extract_directory(pathDir, outputDir, *info);
-                // for(auto& file : Global::toProcessPackageFiles)
-                // {
-                //     pluginManager.extract_directory(file, outputDir, *info);
-                // }
-            }
-        }*/
     } catch (const CLI::ParseError &e) {
         cout << e.what() << endl;
         cout << app.help() << endl;
         return app.exit(e);
     }
-    
     // 清理加载的 DLL
-    for (HMODULE plugin : loaded_plugins) {
-        FreeLibrary(plugin);
-    }
+    clean_all_dll(pluginManager);
     
     return 0;
 }

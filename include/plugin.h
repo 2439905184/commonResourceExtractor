@@ -2,6 +2,7 @@
 #define PLUGIN_H
 #include <string>
 #include <Windows.h>
+#include <map>
 #include <vector>
 // 标志位定义
 #define PLUGIN_EXT_FLAG_PKG       0x00000001    /* 封包型 */
@@ -78,6 +79,8 @@ class PluginManager
     // 卸载所有插件
     static void unload_all_plugins();
     static void load_all_plugins();
+    std::vector<HMODULE> get_all_plugins_g_loaded_plugins();
+    std::map<std::string, ExtensionInfo> get_all_plugins_g_extensions();
     void show_all_loaded_plugins();
     ExtensionInfo* get_extension_info(const std::string& extName);
 };
