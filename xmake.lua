@@ -73,6 +73,17 @@ target("commonResourceExtractor")
     if is_mode("debug") then
         add_cxflags("-g")
         add_cxflags("-O0")
+         -- AddressSanitizer 配置
+        -- add_cxflags("-fsanitize=address")
+        -- add_cxflags("-fno-omit-frame-pointer")
+        -- add_cxflags("-fno-optimize-sibling-calls")
+        
+        -- add_ldflags("-fsanitize=address")
+        add_ldflags("-static-libgcc")
+        add_ldflags("-static-libstdc++")
+        add_linkdirs("thirdparty/drmingw")
+        add_links("exchndl")
+        -- add_links("asan")
     end
     if is_plat("windows") then
         -- add_links("kernel32","psapi")
