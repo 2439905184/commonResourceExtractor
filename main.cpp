@@ -7,11 +7,67 @@
 #include "include/plugin.h"
 #include "include/CLI11.hpp"
 #include "include/global.h"
+#include "include/lua_plugin.h"
 #include "thirdparty/drmingw/exchndl.h"
 #include "version.h"
 
 using namespace std;
 namespace fs = std::filesystem;
+bool do_extract_with_lua(string &luaScript, bool isFileMode, bool isDirMode, string fileName, string pathDir, string outputDir)
+{
+    LuaPluginManager pluginManager;
+    // pluginManager.scan_plugins();
+    // 初始化 Lua
+    if (!pluginManager.initialize(Global::luaPluginDir)) 
+    {
+        cerr << CMD_ERROR << "Lua 插件管理器初始化失败" << CMD_RESET << endl;
+        return false;
+    }
+    // 构建完整路径
+    string fullPath;
+    if (fs::exists(luaScript))
+    {
+        // 如果已经提供了完整路径，直接使用
+        fullPath = luaScript;
+    }
+    else
+    {
+        // 否则尝试从插件目录查找
+        fullPath = Global::luaPluginDir + "/" + luaScript;
+        if (!fs::exists(fullPath))
+        {
+            // 再尝试在当前目录查找
+            fullPath = luaScript;
+            if (!fs::exists(fullPath))
+            {
+                cerr << CMD_ERROR << "找不到 Lua 脚本: " << luaScript << CMD_RESET << endl;
+                return false;
+            }
+        }
+    }
+    cout << CMD_DEBUG << "[debug]使用 Lua 脚本: " << fullPath << CMD_RESET << endl;
+
+    // 测试调用 Lua 函数
+    bool result = pluginManager.call_function_test(fullPath.c_str(), "call_from_cpp");
+
+    if (result)
+    {
+        cout << CMD_SUCCESS << "Lua 脚本执行成功!" << CMD_RESET << endl;
+    }
+    else
+    {
+        cerr << CMD_ERROR << __FILE__ <<":" << __LINE__ << " Lua 脚本执行失败!" << CMD_RESET << endl;
+    }
+    return result;
+//     if(isFileMode)
+//     {
+//         pluginManager.load_plugin(Global::luaPluginDir + "/" +  luaScript);
+//     }
+//     else if(isDirMode)
+//     {
+//         pluginManager.load_plugin(luaScript);
+//     }
+}
 bool do_extract_with_plugin(CLI::App& app, bool isFileMode, bool isDirMode, string fileName, string pathDir, string outputDir, PluginManager pluginManager, string pluginName)
 {
     ExtensionInfo* info = pluginManager.get_extension_info(pluginName);
@@ -169,6 +225,8 @@ int main(int argc, char *argv[])
         cout << "commonResourceExtractor -p [dirName]" << endl;
         cout << "commonResourceExtractor -P [pluginName]" << endl;
         cout << "commonResourceExtractor --plugin [pluginName]" << endl;
+        cout << "commonResourceExtractor -m [pluginMode]" << endl;
+        cout << "commonResourceExtractor --mode [pluginMode]" << endl;
         cout << "commonResourceExtractor --list 显示所有已安装插件信息" << endl;
         cout << "commonResourceExtractor --verbose 是否开启详细输出" << endl;
         cout << "commonResourceExtractor --version 显示版本信息" << endl;
@@ -182,6 +240,7 @@ int main(int argc, char *argv[])
     string pathDir;
     string outputDir = "output";
     string pluginName;
+    string pluginMode;
     bool show_version = false;
     bool listPlugins = false;
     bool verbose = false;
@@ -191,6 +250,7 @@ int main(int argc, char *argv[])
     app.add_option("-p,--path", pathDir, "目录名");
     app.add_option("-o,--output", outputDir, "输出目录");
     app.add_option("-P,--plugin",pluginName,"指定插件");
+    app.add_option("-m,--mode",pluginMode,"指定模式");
     app.add_flag("-v,--verbose", verbose, "详细模式");
     app.add_flag("-V,--version", show_version, "显示版本信息");
     app.add_flag("--list", listPlugins, "显示所有已安装插件信息");
@@ -229,17 +289,33 @@ int main(int argc, char *argv[])
         if (verbose) {
             cout << "详细模式已启用" << endl;
         }
-        // 使用插件
+        // 指定特定插件解包
         if(pluginName != "")
         {
-            bool result = do_extract_with_plugin(app,hasFile,hasPath,fileName,pathDir,outputDir,pluginManager, pluginName);
-            if (result)
+            if(pluginMode != "")
             {
-                cout << CMD_DEBUG << __FILE__ << __LINE__ << "->[debug]已处理完毕!" << CMD_RESET << endl;
+                if(pluginMode == "lua")
+                {
+                    bool result = do_extract_with_lua(pluginName, hasFile, hasPath, fileName, pathDir, outputDir);
+
+                }
+                else if(pluginMode == "dll")
+                {
+                    bool result = do_extract_with_plugin(app, hasFile, hasPath, fileName, pathDir, outputDir, pluginManager, pluginName);
+                    if (result)
+                    {
+                        cout << CMD_DEBUG << __FILE__ << __LINE__ << "->[debug]已处理完毕!" << CMD_RESET << endl;
+                    }
+                    else
+                    {
+                        cout << CMD_ERROR << __FILE__ << __LINE__ << "->[debug]解包失败！" << result << CMD_RESET << endl;
+                    }
+                }
             }
             else{
-                cout << CMD_ERROR << __FILE__ << __LINE__ << "->[debug]解包失败！" << result << CMD_RESET << endl;
+                cout << CMD_ERROR << "错误: 必须指定 -m 参数（lua 或 dll）" << CMD_RESET << endl;
             }
+            
         }
         else{
             bool result = do_extract(app, hasFile, hasPath, fileName, pathDir, outputDir, pluginManager);

@@ -21,8 +21,13 @@ commonResourceExtractor --plugin 使用特定的插件解包（插件名为源�
 commonResourceExtractor --list 显示所有已安装插件信息
 commonResourceExtractor --version 显示版本信息
 commonResourceExtractor -V 显示版本信息
-commonResourceExtractor --verbose是否开启详细输出"
+commonResourceExtractor --verbose是否开启详细输出
+commonResourceExtractor -m [pluginMode] 插件模式,lua或者dll;
+commonResourceExtractor --mode [pluginMode] 插件模式,lua或者dll;
 ```
+## 注意
+使用特定插件进行解包时，如果是dll模式，--plugin参数的值必须为源码中注册的插件名，参考 MYDAT插件的第95行std::string pluginName = "MYDAT"），
+如果是lua模式，--plugin参数的值必须为lua脚本文件名如test.lua
 ## 关于dll插件的开发
 1. 参考plugin/MYDAT/MYDAT.cpp
 ```c++

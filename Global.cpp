@@ -3,4 +3,6 @@
 namespace Global 
 {
     std::vector<std::string> toProcessPackageFiles;
+    std::string luaPluginDir = "lua";
+    std::string dllPluginDir = "plugin";
 }

@@ -6,5 +6,7 @@
 namespace Global
 {
     extern std::vector<std::string> toProcessPackageFiles;
+    extern std::string luaPluginDir;
+    extern std::string dllPluginDir;
 }
 #endif

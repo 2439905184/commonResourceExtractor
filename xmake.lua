@@ -72,10 +72,12 @@ target("commonResourceExtractor")
     set_targetdir("bin")
     -- 添加版本文件规则
     add_rules("version.files")
-    -- 添加源文件
-    add_files("main.cpp", "plugin.cpp","rang_print.cpp","Global.cpp","utils.cpp")
+    add_includedirs("thirdparty/lua-5.1.5/src")
+    add_files("main.cpp", "plugin.cpp","rang_print.cpp","Global.cpp","utils.cpp","lua_plugin.cpp")
     add_linkdirs("thirdparty/drmingw")
+    add_linkdirs("thirdparty/lua-5.1.5/src")
     add_links("exchndl")
+    add_links("lua")
     add_ldflags("-static-libgcc")
     add_ldflags("-static-libstdc++")
     -- Windows 特定设置
@@ -92,7 +94,6 @@ target("commonResourceExtractor")
     if is_plat("windows") then
         -- add_links("kernel32","psapi")
         add_syslinks("kernel32","psapi")
-        
     end
 target("myDatPackerMain")
     set_kind("binary")
