@@ -73,19 +73,15 @@ bool LuaPluginManager::initialize(const std::string& dir) {
         std::cerr << CMD_ERROR << "无法创建 Lua 状态机" << CMD_RESET << std::endl;
         return false;
     }
-    
     // 注册 C 函数
     register_c_functions(L);
-    
-    // 创建插件目录
-    // fs::create_directories(plugin_dir);
-    
-    // 扫描插件
-    // scan_plugins();
-    
     return true;
 }
-
+void LuaPluginManager::load_all_plugins()
+{
+    std::cout << CMD_DEBUG << "[debug]开始加载lua插件，目录: " << LuaPluginManager::plugin_dir << CMD_RESET << std::endl;
+    scan_plugins();
+}
 bool LuaPluginManager::load_plugin(const std::string& script_path) {
     // 加载 Lua 脚本
     if (luaL_dofile(L, script_path.c_str()) != LUA_OK) {
@@ -153,6 +149,7 @@ bool LuaPluginManager::load_plugin(const std::string& script_path) {
     std::cout << CMD_DEBUG << "加载 Lua 插件: " << info.name 
               << " v" << info.version << CMD_RESET << std::endl;
     
+    currentPlugin = info;
     return true;
 }
 
@@ -176,11 +173,6 @@ bool LuaPluginManager::call_function_test(const char* full_path,const std::strin
         lua_pop(L, 1);
         return false;
     }
-    // int luad_loadfile_status = luaL_loadfile(L, full_path);
-    // if(luad_loadfile_status)
-    // {
-    //     std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "load .lua file failed" << lua_tostring(L, -1) << CMD_RESET << std::endl;
-    // }
     // 调用函数
     lua_getglobal(L, func_name.c_str());
     if (!lua_isfunction(L, -1)) {
@@ -215,13 +207,13 @@ bool LuaPluginManager::call_function(const std::string& plugin_name,
                                     const std::string& arg2) {
     auto it = plugins.find(plugin_name);
     if (it == plugins.end()) {
-        std::cerr << CMD_ERROR << "Lua 插件不存在: " << plugin_name << CMD_RESET << std::endl;
+        std::cerr << CMD_ERROR << __FILE__ << __LINE__ << "Lua 插件不存在: " << plugin_name << CMD_RESET << std::endl;
         return false;
     }
     
     // 重新加载脚本确保最新
     if (luaL_dofile(L, it->second.script_path.c_str()) != LUA_OK) {
-        std::cerr << CMD_ERROR << "重新加载 Lua 脚本失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "重新加载 Lua 脚本失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
         lua_pop(L, 1);
         return false;
     }
@@ -229,7 +221,7 @@ bool LuaPluginManager::call_function(const std::string& plugin_name,
     // 调用函数
     lua_getglobal(L, func_name.c_str());
     if (!lua_isfunction(L, -1)) {
-        std::cerr << CMD_ERROR << "Lua 函数不存在: " << func_name << CMD_RESET << std::endl;
+        std::cerr << CMD_ERROR << __FILE__ << __LINE__ << "Lua 函数不存在: " << func_name << CMD_RESET << std::endl;
         lua_pop(L, 1);
         return false;
     }
@@ -240,14 +232,14 @@ bool LuaPluginManager::call_function(const std::string& plugin_name,
     
     // 调用函数（2个参数，1个返回值）
     if (lua_pcall(L, 2, 1, 0) != LUA_OK) {
-        std::cerr << CMD_ERROR << "调用 Lua 函数失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        std::cerr << CMD_ERROR << __FILE__ << __LINE__ <<"调用 Lua 函数失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
         lua_pop(L, 1);
         return false;
     }
     
     // 获取返回值
     if (!lua_isboolean(L, -1)) {
-        std::cerr << CMD_ERROR << "Lua 函数没有返回布尔值" << CMD_RESET << std::endl;
+        std::cerr << CMD_ERROR << __FILE__ << __LINE__ <<  "Lua 函数没有返回布尔值" << CMD_RESET << std::endl;
         lua_pop(L, 1);
         return false;
     }
@@ -258,8 +250,156 @@ bool LuaPluginManager::call_function(const std::string& plugin_name,
     return result;
 }
 
-bool LuaPluginManager::match_file(const std::string& plugin_name, const std::string& file_path) {
-    return call_function(plugin_name, "match_file", file_path);
+bool LuaPluginManager::match_file(const std::string& plugin_name, const std::string& file_path) 
+{
+    //return call_function(plugin_name, "match_file", file_path);
+    auto it = plugins.find(plugin_name);
+    if (it == plugins.end())
+    {
+        std::cerr << CMD_ERROR << "Lua 插件不存在: " << plugin_name << CMD_RESET << std::endl;
+        return false;
+    }
+
+    // 重新加载脚本确保最新
+    int result = luaL_dofile(L, plugin_name.c_str());
+    if (result!= LUA_OK)
+    {
+        std::cerr << CMD_ERROR << __FILE__ <<__LINE__ << "重新加载 Lua 脚本失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        // 获取详细的错误信息
+        const char* error_msg = lua_tostring(L, -1);
+        std::cerr << CMD_ERROR << "加载Lua脚本失败 (错误码: " << result << ")" << std::endl;
+        std::cerr << "错误信息: " << error_msg << std::endl;
+        std::cerr << "脚本路径: " << plugin_name << CMD_RESET << std::endl;
+        
+        // 打印栈信息
+        std::cerr << CMD_DEBUG << "Lua栈信息:" << CMD_RESET << std::endl;
+        int top = lua_gettop(L);
+        for (int i = 1; i <= top; i++) {
+            int type = lua_type(L, i);
+            const char* type_name = lua_typename(L, type);
+            std::cerr << "  位置 " << i << ": " << type_name;
+            if (type == LUA_TSTRING) {
+                std::cerr << " = \"" << lua_tostring(L, i) << "\"";
+            }
+            std::cerr << std::endl;
+        }
+        lua_pop(L, 1);
+        return false;
+    }
+
+    // 调用match_file函数
+    lua_getglobal(L, "match_file");
+    if (!lua_isfunction(L, -1))
+    {
+        std::cerr << CMD_ERROR <<__FILE__ <<__LINE__ <<"Lua match_file 函数不存在" << CMD_RESET << std::endl;
+        lua_pop(L, 1);
+        return false;
+    }
+
+    // 压入1个参数
+    lua_pushstring(L, file_path.c_str());
+
+    // 调用函数（1个参数，1个返回值）
+    if (lua_pcall(L, 1, 1, 0) != LUA_OK)
+    {
+        std::cerr << CMD_ERROR << __FILE__ <<__LINE__ <<"调用 Lua match_file 函数失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        lua_pop(L, 1);
+        return false;
+    }
+
+    // 获取返回值
+    if (!lua_isboolean(L, -1))
+    {
+        std::cerr << CMD_ERROR << __FILE__ <<__LINE__ << "Lua match_file 函数没有返回布尔值" << CMD_RESET << std::endl;
+        lua_pop(L, 1);
+        return false;
+    }
+
+    bool lua_return = lua_toboolean(L, -1);
+    lua_pop(L, 1);
+
+    return lua_return;
+}
+// 直接使用路径
+bool LuaPluginManager::match_file2(const std::string& full_path, const std::string& file_path) 
+{
+    // 重新加载脚本确保最新
+    std::cout << CMD_DEBUG << "[debug] match_file2 开始" << CMD_RESET << std::endl;
+    std::cout << CMD_DEBUG << "[debug] 脚本路径: " << full_path << CMD_RESET << std::endl;
+    std::cout << CMD_DEBUG << "[debug] 文件路径: " << file_path << CMD_RESET << std::endl;
+    
+    // 检查文件是否存在
+    if (!fs::exists(full_path)) {
+        std::cerr << CMD_ERROR << "Lua脚本文件不存在: " << full_path << CMD_RESET << std::endl;
+        return false;
+    }
+    
+    // 读取文件内容用于调试
+    std::ifstream file(full_path);
+    std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    file.close();
+    
+    std::cout << CMD_DEBUG << "[debug] Lua脚本内容前100字符: " << content.substr(0, 100) << CMD_RESET << std::endl;
+    
+    // 清理Lua栈
+    lua_settop(L, 0);
+    if (luaL_dofile(L, full_path.c_str())!= LUA_OK)
+    {
+        std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "重新加载 Lua 脚本失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        // 获取详细的错误信息
+        const char* error_msg = lua_tostring(L, -1);
+        // std::cerr << CMD_ERROR << "加载Lua脚本失败 (错误码: " << result << ")" << std::endl;
+        std::cerr << "错误信息: " << error_msg << std::endl;
+        std::cerr << "脚本路径: " << full_path << CMD_RESET << std::endl;
+        
+        // 打印栈信息
+        std::cerr << CMD_DEBUG << "Lua栈信息:" << CMD_RESET << std::endl;
+        int top = lua_gettop(L);
+        for (int i = 1; i <= top; i++) {
+            int type = lua_type(L, i);
+            const char* type_name = lua_typename(L, type);
+            std::cerr << "  位置 " << i << ": " << type_name;
+            if (type == LUA_TSTRING) {
+                std::cerr << " = \"" << lua_tostring(L, i) << "\"";
+            }
+            std::cerr << std::endl;
+        }
+        lua_pop(L, 1);
+        return false;
+    }
+
+    // 调用match_file函数
+    lua_getglobal(L, "match_file");
+    if (!lua_isfunction(L, -1))
+    {
+        std::cerr << CMD_ERROR <<__FILE__ <<__LINE__ <<"Lua match_file 函数不存在" << CMD_RESET << std::endl;
+        lua_pop(L, 1);
+        return false;
+    }
+
+    // 压入1个参数
+    lua_pushstring(L, file_path.c_str());
+
+    // 调用函数（1个参数，1个返回值）
+    if (lua_pcall(L, 1, 1, 0) != LUA_OK)
+    {
+        std::cerr << CMD_ERROR << __FILE__ <<__LINE__ <<"调用 Lua match_file 函数失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        lua_pop(L, 1);
+        return false;
+    }
+
+    // 获取返回值
+    if (!lua_isboolean(L, -1))
+    {
+        std::cerr << CMD_ERROR << __FILE__ <<__LINE__ << "Lua match_file 函数没有返回布尔值" << CMD_RESET << std::endl;
+        lua_pop(L, 1);
+        return false;
+    }
+
+    bool lua_return = lua_toboolean(L, -1);
+    lua_pop(L, 1);
+
+    return lua_return;
 }
 
 bool LuaPluginManager::extract_file(const std::string& plugin_name,

@@ -13,10 +13,10 @@
 
 using namespace std;
 namespace fs = std::filesystem;
+// 不注册所有lua插件，直接指定单个lua文件进行单个插件的注册和调用
 bool do_extract_with_lua(string &luaScript, bool isFileMode, bool isDirMode, string fileName, string pathDir, string outputDir)
 {
     LuaPluginManager pluginManager;
-    // pluginManager.scan_plugins();
     // 初始化 Lua
     if (!pluginManager.initialize(Global::luaPluginDir)) 
     {
@@ -46,27 +46,30 @@ bool do_extract_with_lua(string &luaScript, bool isFileMode, bool isDirMode, str
         }
     }
     cout << CMD_DEBUG << "[debug]使用 Lua 脚本: " << fullPath << CMD_RESET << endl;
-
+    if (!pluginManager.load_plugin(fullPath)) {
+        cerr << CMD_ERROR << "加载Lua插件失败: " << fullPath << CMD_RESET << endl;
+        return false;
+    }
     // 测试调用 Lua 函数
-    bool result = pluginManager.call_function_test(fullPath.c_str(), "call_from_cpp");
+    // bool result = pluginManager.call_function_test(fullPath.c_str(), "call_from_cpp");
+    // 先测试
+    if (!pluginManager.plugin_exists(pluginManager.currentPlugin.name))
+    {
+        cerr << CMD_ERROR << "插件未正确加载: " << pluginManager.currentPlugin.name << CMD_RESET << endl;
+        return false;
+    }
+    // bool matchResult = pluginManager.match_file(pluginManager.currentPlugin.name, fileName);
+    // bool matchResult = pluginManager.match_file2(fullPath, fileName);
 
-    if (result)
+    if (isFileMode)
     {
-        cout << CMD_SUCCESS << "Lua 脚本执行成功!" << CMD_RESET << endl;
+        return pluginManager.extract_file(pluginManager.currentPlugin.name, fileName, outputDir);
     }
-    else
+    else if(isDirMode)
     {
-        cerr << CMD_ERROR << __FILE__ <<":" << __LINE__ << " Lua 脚本执行失败!" << CMD_RESET << endl;
+        return pluginManager.extract_directory(pluginManager.currentPlugin.name, pathDir, outputDir);
     }
-    return result;
-//     if(isFileMode)
-//     {
-//         pluginManager.load_plugin(Global::luaPluginDir + "/" +  luaScript);
-//     }
-//     else if(isDirMode)
-//     {
-//         pluginManager.load_plugin(luaScript);
-//     }
+    // return matchResult;
 }
 bool do_extract_with_plugin(CLI::App& app, bool isFileMode, bool isDirMode, string fileName, string pathDir, string outputDir, PluginManager pluginManager, string pluginName)
 {
@@ -318,6 +321,7 @@ int main(int argc, char *argv[])
             
         }
         else{
+            cout << CMD_DEBUG << "main.cpp:137->[debug]未检测到插件参数和插件模式参数，默认使用dll模式进行解包" << CMD_RESET << std::endl;
             bool result = do_extract(app, hasFile, hasPath, fileName, pathDir, outputDir, pluginManager);
             if (result)
             {

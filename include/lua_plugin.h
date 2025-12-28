@@ -25,28 +25,31 @@ private:
     lua_State* L;
     std::map<std::string, LuaPluginInfo> plugins;
     std::string plugin_dir;
-    
-    bool load_plugin(const std::string& script_path);
     bool call_function(const std::string& plugin_name, 
                       const std::string& func_name,
                       const std::string& arg1 = "",
                       const std::string& arg2 = "");
     
 public:
+    LuaPluginInfo currentPlugin;
     LuaPluginManager();
     ~LuaPluginManager();
     
-    bool initialize(const std::string& dir = "scripts/plugins");
+    bool initialize(const std::string& dir);
+    bool load_plugin(const std::string& script_path);
+    void load_all_plugins();
     void scan_plugins();
     
     // 插件操作
     bool match_file(const std::string& plugin_name, const std::string& file_path);
+    bool match_file2(const std::string& full_path, const std::string& file_path);// 直接使用路径
     bool extract_file(const std::string& plugin_name, 
                      const std::string& file_path,
                      const std::string& output_dir);
     bool extract_directory(const std::string& plugin_name,
                           const std::string& dir_path,
                           const std::string& output_dir);
+    // 测试用 后面代码审查时删除                          
     bool call_function_test(const char* plugin_name,const std::string& func_name);
     
     // 插件信息
