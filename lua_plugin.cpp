@@ -240,6 +240,56 @@ bool LuaPluginManager::call_function_test(const char* full_path,const std::strin
     
     return result;
 }
+// --plugin指定单个lua插件脚本调用的函数
+bool LuaPluginManager::call_single_lua_function(const std::string& script_path,const std::string& func_name,const std::string& arg1,const std::string& arg2)
+{
+    int load_result = luaL_loadfile(L,script_path.c_str());
+    if (load_result != LUA_OK) {
+        std::cerr << CMD_ERROR << "加载/编译 Lua 脚本失败: " << script_path 
+                  << "\n错误码: " << load_result 
+                  << "\n错误信息: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        lua_pop(L, 1);  // 弹出错误信息
+        return false;
+    }
+    int exec_result = lua_pcall(L, 0, 0, 0);
+    if (exec_result != LUA_OK) {
+        std::cerr << CMD_ERROR << "执行 Lua 脚本失败: " << script_path 
+                  << "\n错误码: " << exec_result 
+                  << "\n错误信息: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        lua_pop(L, 1);  // 弹出错误信息
+        return false;
+    }
+    std::cout << CMD_DEBUG << "[debug] Lua 脚本加载/编译成功" << CMD_RESET << std::endl;
+    // 调用函数
+    lua_getglobal(L, func_name.c_str());
+    if (!lua_isfunction(L, -1)) {
+        std::cerr << CMD_ERROR << __FILE__ << ":" <<__LINE__<< "Lua 函数不存在: " << func_name << CMD_RESET << std::endl;
+        lua_pop(L, 1);
+        return false;
+    }
+    
+     // 压入参数
+    lua_pushstring(L, arg1.c_str());
+    lua_pushstring(L, arg2.c_str());
+    // 调用函数（0个参数，1个返回值）
+    if (lua_pcall(L, 2, 1, 0) != LUA_OK) {
+        std::cerr << CMD_ERROR << "调用 Lua 函数失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        lua_pop(L, 1);
+        return false;
+    }
+    
+    // 获取返回值
+    if (!lua_isboolean(L, -1)) {
+        std::cerr << CMD_ERROR << "Lua 函数没有返回布尔值" << CMD_RESET << std::endl;
+        lua_pop(L, 1);
+        return false;
+    }
+    
+    bool result = lua_toboolean(L, -1);
+    lua_pop(L, 1);
+    
+    return result;
+}
 bool LuaPluginManager::call_function(const std::string& plugin_name,
                                     const std::string& func_name,
                                     const std::string& arg1,
@@ -456,12 +506,24 @@ bool LuaPluginManager::extract_file(const std::string& plugin_name,
                                    const std::string& output_dir) {
     return call_function(plugin_name, "extract_file", file_path, output_dir);
 }
+bool LuaPluginManager::call_single_lua_extract_file(const std::string& script_path,
+                                   const std::string& file_path,
+                                   const std::string& output_dir) {
+    return call_single_lua_function(script_path, "extract_file", file_path, output_dir);
+}
+
 
 bool LuaPluginManager::extract_directory(const std::string& plugin_name,
                                         const std::string& dir_path,
                                         const std::string& output_dir) {
     return call_function(plugin_name, "extract_directory", dir_path, output_dir);
 }
+bool LuaPluginManager::call_single_lua_extract_directory(const std::string& script_path,
+                                        const std::string& dir_path,
+                                        const std::string& output_dir) {
+    return call_single_lua_function(script_path, "extract_directory", dir_path, output_dir);
+}
+
 
 std::vector<std::string> LuaPluginManager::list_plugins() const {
     std::vector<std::string> names;

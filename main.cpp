@@ -59,17 +59,19 @@ bool do_extract_with_lua(string &luaScript, bool isFileMode, bool isDirMode, str
     // bool matchResult = pluginManager.match_file2(fullPath, fileName);
     // 测试调用 Lua 函数
     // bool result = pluginManager.call_function_test(fullPath.c_str(), "call_from_cpp");
-    bool matchResult = pluginManager.match_file2(fullPath, fileName);
+    // bool matchResult = pluginManager.match_file2(fullPath, fileName);
     
-    // if (isFileMode)
-    // {
-    //     return pluginManager.extract_file(pluginManager.currentPlugin.name, fileName, outputDir);
-    // }
-    // else if(isDirMode)
-    // {
-    //     return pluginManager.extract_directory(pluginManager.currentPlugin.name, pathDir, outputDir);
-    // }
-    return matchResult;
+    if (isFileMode)
+    {
+        // return pluginManager.extract_file(pluginManager.currentPlugin.name, fileName, outputDir);
+        return pluginManager.call_single_lua_extract_directory(fullPath, fileName, outputDir);
+    }
+    else if(isDirMode)
+    {
+        // return pluginManager.extract_directory(pluginManager.currentPlugin.name, pathDir, outputDir);
+        return pluginManager.call_single_lua_extract_file(fullPath, pathDir, outputDir);
+    }
+    // return matchResult;
     // return result;
 }
 bool do_extract_with_plugin(CLI::App& app, bool isFileMode, bool isDirMode, string fileName, string pathDir, string outputDir, PluginManager pluginManager, string pluginName)

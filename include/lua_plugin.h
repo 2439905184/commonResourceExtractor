@@ -40,18 +40,26 @@ public:
     void load_all_plugins();
     void scan_plugins();
     
-    // 插件操作
+    // 插件操作 这3个由插件管理器处理
     bool match_file(const std::string& plugin_name, const std::string& file_path);
-    bool match_file2(const std::string& full_path, const std::string& file_path);// 直接使用路径
     bool extract_file(const std::string& plugin_name, 
                      const std::string& file_path,
                      const std::string& output_dir);
     bool extract_directory(const std::string& plugin_name,
                           const std::string& dir_path,
                           const std::string& output_dir);
-    //                        
+    // 这三个用于指定插件的直接调用
+    bool match_file2(const std::string& full_path, const std::string& file_path);// 直接使用路径
+    bool call_single_lua_extract_directory(const std::string& script_path,
+                                        const std::string& dir_path,
+                                        const std::string& output_dir);
+    bool call_single_lua_extract_file(const std::string& script_path,
+                                   const std::string& file_path,
+                                   const std::string& output_dir);
+
     bool call_function_test(const char* plugin_name,const std::string& func_name);
     
+    bool call_single_lua_function(const std::string& script_path,const std::string& func_name,const std::string& arg1,const std::string& arg2);
     // 插件信息
     std::vector<std::string> list_plugins() const;
     LuaPluginInfo get_plugin_info(const std::string& name) const;
