@@ -448,7 +448,7 @@ bool Extractor::readIndexTable() {
     std::cout << "[DEBUG] Reading " << header_.file_count << " index entries" << std::endl;
     
     index_entries_.clear();
-    index_entries_.reserve(header_.file_count);
+    index_entries_.reserve(header_.file_count);//作用：预分配内存空间 结果：分配足够的空间来存储 header_.file_count 个元素
     
     // 读取所有索引条目
     for (uint32_t i = 0; i < header_.file_count; ++i) {
