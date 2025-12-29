@@ -21,7 +21,6 @@ const char *PLUGIN_DIR = "plugin";
 // 主程序接口函数
 void PluginManager::show_all_loaded_plugins()
 {
-    // rang_print(CMD_DEBUG,"[debug]plugin.cpp:22->已加载的插件列表: ");
     cout << CMD_DEBUG << "[debug]plugin.cpp:22->已加载的插件列表: " << CMD_RESET << endl;
     for (auto it = g_extensions.begin(); it != g_extensions.end(); ++it)
     {
@@ -84,13 +83,6 @@ ExtensionInfo *match2(std::string fileName)
 // 在指定源封包目录下匹配文件
 ExtensionInfo *match_dir(std::string dirName)
 {
-    // 初始化时加载所有插件
-    // static bool initialized = false;
-    // if (!initialized)
-    // {
-    //     PluginManager::search_plugins(dirName);
-    //     initialized = true;
-    // }
     return PluginManager::match_file_in_dir(dirName);
 }
 // 被match_file_in_dir调用
@@ -355,7 +347,7 @@ map<string, ExtensionInfo> PluginManager::get_all_plugins_g_extensions()
 {
     return g_extensions;
 }
-void PluginManager::load_all_plugins()
+void PluginManager::load_all_plugins(bool verbose)
 {
     cout << CMD_DEBUG << "[debug]开始加载插件，目录: " << PLUGIN_DIR << CMD_RESET << endl;
     if (!fs::exists(PLUGIN_DIR) || !fs::is_directory(PLUGIN_DIR))
@@ -369,14 +361,14 @@ void PluginManager::load_all_plugins()
         {
             string dllPath = entry.path().string();
             string message = "[debug][插件管理器] 找到DLL文件: " + dllPath;
-            cout << message << endl;
+            if(verbose) cout << message << endl;
             // rang_print(CMD_DEBUG, message);
 
             HMODULE plugin = LoadLibraryA(dllPath.c_str());
             if (plugin)
             {
                 g_loaded_plugins.push_back(plugin);
-                cout << "[debug]DLL加载成功" << endl;
+                if(verbose) cout << "[debug]DLL加载成功" << endl;
                 // rang_print(CMD_DEBUG, "[debug]DLL加载成功: ");
                 // 获取注册函数
                 register_plugin_t register_func =
@@ -391,16 +383,16 @@ void PluginManager::load_all_plugins()
                     // 调用插件注册函数
                     if (register_func(&callback) == 0)
                     {
-                        std::cout << "插件注册成功" << std::endl;
+                        if(verbose) std::cout << "插件注册成功" << std::endl;
                     }
                     else
                     {
-                        cerr << "插件注册失败" << endl;
+                        if(verbose) cerr << "插件注册失败" << endl;
                     }
                 }
                 else
                 {
-                    cerr << "未找到注册函数: register_plugin" << endl;
+                    if(verbose) cerr << "未找到注册函数: register_plugin" << endl;
                 }
 
                 // 获取插件信息
@@ -411,13 +403,16 @@ void PluginManager::load_all_plugins()
                 {
                     struct plugin_information info;
                     info_func(&info);
-                    cout << "插件信息:" << endl;
-                    cout << "  系统: " << info.system << endl;
-                    cout << "  版本: " << info.revision << endl;
-                    cout << "  作者: " << info.author << endl;
-                    cout << "  支持: " << info.package << endl;
+                    if(verbose)
+                    {
+                        cout << "插件信息:" << endl;
+                        cout << "  系统: " << info.system << endl;
+                        cout << "  版本: " << info.revision << endl;
+                        cout << "  作者: " << info.author << endl;
+                        cout << "  支持: " << info.package << endl;
+                    }
                 }
-                cout << CMD_DEBUG << "[debug]插件加载完成，总共加载: " << g_loaded_plugins.size() << " 个插件，注册扩展名: " << g_extensions.size() << " 个" << CMD_RESET << endl;
+                if(verbose) cout << CMD_DEBUG << "[debug]插件加载完成，总共加载: " << g_loaded_plugins.size() << " 个插件，注册扩展名: " << g_extensions.size() << " 个" << CMD_RESET << endl;
             }
             else
             {

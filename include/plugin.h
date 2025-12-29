@@ -78,7 +78,7 @@ class PluginManager
     static ExtensionInfo* match_file_in_dir(std::string &dirName); // 匹配多个封包文件
     // 卸载所有插件
     static void unload_all_plugins();
-    static void load_all_plugins();
+    static void load_all_plugins(bool verbose);
     std::vector<HMODULE> get_all_plugins_g_loaded_plugins();
     std::map<std::string, ExtensionInfo> get_all_plugins_g_extensions();
     void show_all_loaded_plugins();

@@ -54,6 +54,15 @@ void LuaPluginManager::register_c_functions(lua_State* L) {
     
     // 打开标准库
     luaL_openlibs(L);
+
+    // 设置 Lua 模块搜索路径
+    // std::string lua_path = "lua/?.lua;lua/?/init.lua;";
+    
+    // // 设置 package.path
+    // lua_getglobal(L, "package");
+    // lua_pushstring(L, lua_path.c_str());
+    // lua_setfield(L, -2, "path");
+    // lua_pop(L, 1); // 弹出 package 表
 }
 
 LuaPluginManager::LuaPluginManager() : L(nullptr) {}
@@ -84,12 +93,25 @@ void LuaPluginManager::load_all_plugins()
 }
 bool LuaPluginManager::load_plugin(const std::string& script_path) {
     // 加载 Lua 脚本
-    if (luaL_dofile(L, script_path.c_str()) != LUA_OK) {
-        std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "加载 Lua 脚本失败: " << script_path 
-                  << "\n错误: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
-        lua_pop(L, 1);
-        return false;
-    }
+    std::cout << CMD_DEBUG << "[debug] 加载 Lua 脚本: " << script_path << CMD_RESET << std::endl;
+    // int load_result = luaL_loadfile(L, script_path.c_str());
+    // if (load_result != LUA_OK)
+    // {
+    //     std::cerr << CMD_ERROR << "加载 Lua 脚本文件失败: " << script_path
+    //               << "\n错误: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+    //     lua_pop(L, 1);
+
+    //     // 恢复原始目录
+    //     // fs::current_path(original_dir);
+    //     return false;
+    // }
+
+    // if (luaL_dofile(L, script_path.c_str()) != LUA_OK) {
+    //     std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "加载 Lua 脚本失败: " << script_path 
+    //               << "\n错误: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+    //     lua_pop(L, 1);
+    //     return false;
+    // }
     
     // 获取插件信息
     lua_getglobal(L, "PLUGIN_INFO");
@@ -167,12 +189,29 @@ void LuaPluginManager::scan_plugins() {
 bool LuaPluginManager::call_function_test(const char* full_path,const std::string& func_name)
 {
     // 重新加载脚本确保最新
-    if (luaL_dofile(L,full_path)!= LUA_OK)
-    {
-        std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "重新加载 Lua 脚本失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
-        lua_pop(L, 1);
+    // if (luaL_dofile(L,full_path)!= LUA_OK)
+    // {
+    //     std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "重新加载 Lua 脚本失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+    //     lua_pop(L, 1);
+    //     return false;
+    // }
+    int load_result = luaL_loadfile(L,full_path);
+    if (load_result != LUA_OK) {
+        std::cerr << CMD_ERROR << "加载/编译 Lua 脚本失败: " << full_path 
+                  << "\n错误码: " << load_result 
+                  << "\n错误信息: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        lua_pop(L, 1);  // 弹出错误信息
         return false;
     }
+    int exec_result = lua_pcall(L, 0, 0, 0);
+    if (exec_result != LUA_OK) {
+        std::cerr << CMD_ERROR << "执行 Lua 脚本失败: " << full_path 
+                  << "\n错误码: " << exec_result 
+                  << "\n错误信息: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        lua_pop(L, 1);  // 弹出错误信息
+        return false;
+    }
+    std::cout << CMD_DEBUG << "[debug] Lua 脚本加载/编译成功" << CMD_RESET << std::endl;
     // 调用函数
     lua_getglobal(L, func_name.c_str());
     if (!lua_isfunction(L, -1)) {
@@ -334,39 +373,49 @@ bool LuaPluginManager::match_file2(const std::string& full_path, const std::stri
         return false;
     }
     
-    // 读取文件内容用于调试
-    std::ifstream file(full_path);
-    std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-    file.close();
-    
-    std::cout << CMD_DEBUG << "[debug] Lua脚本内容前100字符: " << content.substr(0, 100) << CMD_RESET << std::endl;
-    
     // 清理Lua栈
     lua_settop(L, 0);
-    if (luaL_dofile(L, full_path.c_str())!= LUA_OK)
-    {
-        std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "重新加载 Lua 脚本失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
-        // 获取详细的错误信息
-        const char* error_msg = lua_tostring(L, -1);
-        // std::cerr << CMD_ERROR << "加载Lua脚本失败 (错误码: " << result << ")" << std::endl;
-        std::cerr << "错误信息: " << error_msg << std::endl;
-        std::cerr << "脚本路径: " << full_path << CMD_RESET << std::endl;
-        
-        // 打印栈信息
-        std::cerr << CMD_DEBUG << "Lua栈信息:" << CMD_RESET << std::endl;
-        int top = lua_gettop(L);
-        for (int i = 1; i <= top; i++) {
-            int type = lua_type(L, i);
-            const char* type_name = lua_typename(L, type);
-            std::cerr << "  位置 " << i << ": " << type_name;
-            if (type == LUA_TSTRING) {
-                std::cerr << " = \"" << lua_tostring(L, i) << "\"";
-            }
-            std::cerr << std::endl;
-        }
-        lua_pop(L, 1);
+    int load_result = luaL_loadfile(L,full_path.c_str());
+    if (load_result != LUA_OK) {
+        std::cerr << CMD_ERROR << "加载/编译 Lua 脚本失败: " << full_path 
+                  << "\n错误码: " << load_result 
+                  << "\n错误信息: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        lua_pop(L, 1);  // 弹出错误信息
         return false;
     }
+    int exec_result = lua_pcall(L, 0, 0, 0);
+    if (exec_result != LUA_OK) {
+        std::cerr << CMD_ERROR << "执行 Lua 脚本失败: " << full_path 
+                  << "\n错误码: " << exec_result 
+                  << "\n错误信息: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        lua_pop(L, 1);  // 弹出错误信息
+        return false;
+    }
+    std::cout << CMD_DEBUG << "[debug] Lua 脚本加载/编译成功" << CMD_RESET << std::endl;
+    // if (luaL_dofile(L, full_path.c_str())!= LUA_OK)
+    // {
+    //     std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "重新加载 Lua 脚本失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+    //     // 获取详细的错误信息
+    //     const char* error_msg = lua_tostring(L, -1);
+    //     // std::cerr << CMD_ERROR << "加载Lua脚本失败 (错误码: " << result << ")" << std::endl;
+    //     std::cerr << "错误信息: " << error_msg << std::endl;
+    //     std::cerr << "脚本路径: " << full_path << CMD_RESET << std::endl;
+        
+    //     // 打印栈信息
+    //     std::cerr << CMD_DEBUG << "Lua栈信息:" << CMD_RESET << std::endl;
+    //     int top = lua_gettop(L);
+    //     for (int i = 1; i <= top; i++) {
+    //         int type = lua_type(L, i);
+    //         const char* type_name = lua_typename(L, type);
+    //         std::cerr << "  位置 " << i << ": " << type_name;
+    //         if (type == LUA_TSTRING) {
+    //             std::cerr << " = \"" << lua_tostring(L, i) << "\"";
+    //         }
+    //         std::cerr << std::endl;
+    //     }
+    //     lua_pop(L, 1);
+    //     return false;
+    // }
 
     // 调用match_file函数
     lua_getglobal(L, "match_file");

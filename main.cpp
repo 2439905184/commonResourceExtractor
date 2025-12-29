@@ -45,31 +45,32 @@ bool do_extract_with_lua(string &luaScript, bool isFileMode, bool isDirMode, str
             }
         }
     }
-    cout << CMD_DEBUG << "[debug]使用 Lua 脚本: " << fullPath << CMD_RESET << endl;
-    if (!pluginManager.load_plugin(fullPath)) {
-        cerr << CMD_ERROR << "加载Lua插件失败: " << fullPath << CMD_RESET << endl;
-        return false;
-    }
+    cout << CMD_DEBUG << __FILE__ << ":" << __LINE__ << "[debug]使用 Lua 脚本: " << fullPath << CMD_RESET << endl;
+    // if (!pluginManager.load_plugin(fullPath)) {
+    //     cerr << CMD_ERROR << "加载Lua插件失败: " << fullPath << CMD_RESET << endl;
+    //     return false;
+    // }
+    // if (!pluginManager.plugin_exists(pluginManager.currentPlugin.name))
+    // {
+    //     cerr << CMD_ERROR << "插件未正确加载: " << pluginManager.currentPlugin.name << CMD_RESET << endl;
+    //     return false;
+    // }
+
+    // bool matchResult = pluginManager.match_file2(fullPath, fileName);
     // 测试调用 Lua 函数
     // bool result = pluginManager.call_function_test(fullPath.c_str(), "call_from_cpp");
-    // 先测试
-    if (!pluginManager.plugin_exists(pluginManager.currentPlugin.name))
-    {
-        cerr << CMD_ERROR << "插件未正确加载: " << pluginManager.currentPlugin.name << CMD_RESET << endl;
-        return false;
-    }
-    // bool matchResult = pluginManager.match_file(pluginManager.currentPlugin.name, fileName);
-    // bool matchResult = pluginManager.match_file2(fullPath, fileName);
-
-    if (isFileMode)
-    {
-        return pluginManager.extract_file(pluginManager.currentPlugin.name, fileName, outputDir);
-    }
-    else if(isDirMode)
-    {
-        return pluginManager.extract_directory(pluginManager.currentPlugin.name, pathDir, outputDir);
-    }
-    // return matchResult;
+    bool matchResult = pluginManager.match_file2(fullPath, fileName);
+    
+    // if (isFileMode)
+    // {
+    //     return pluginManager.extract_file(pluginManager.currentPlugin.name, fileName, outputDir);
+    // }
+    // else if(isDirMode)
+    // {
+    //     return pluginManager.extract_directory(pluginManager.currentPlugin.name, pathDir, outputDir);
+    // }
+    return matchResult;
+    // return result;
 }
 bool do_extract_with_plugin(CLI::App& app, bool isFileMode, bool isDirMode, string fileName, string pathDir, string outputDir, PluginManager pluginManager, string pluginName)
 {
@@ -262,9 +263,9 @@ int main(int argc, char *argv[])
     try {
         app.parse(argc, argv);
         
-        std::cout << CMD_DEBUG << "main.cpp:89->[debug]正在加载插件..." << CMD_RESET << std::endl;
-        pluginManager.load_all_plugins();
-        pluginManager.show_all_loaded_plugins();
+        std::cout << CMD_DEBUG << __FILE__ << ":" << __LINE__ << "->[debug]正在加载插件..." << CMD_RESET << std::endl;
+        pluginManager.load_all_plugins(verbose);
+        // pluginManager.show_all_loaded_plugins();
         // 首先处理不需要文件/目录参数的选项
         if(show_version) {
             std::cout << "=================================" << std::endl;

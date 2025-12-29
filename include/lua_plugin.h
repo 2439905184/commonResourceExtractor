@@ -49,7 +49,7 @@ public:
     bool extract_directory(const std::string& plugin_name,
                           const std::string& dir_path,
                           const std::string& output_dir);
-    // 测试用 后面代码审查时删除                          
+    //                        
     bool call_function_test(const char* plugin_name,const std::string& func_name);
     
     // 插件信息
