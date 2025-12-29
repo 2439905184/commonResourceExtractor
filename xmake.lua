@@ -121,13 +121,60 @@ target("mydat")
     add_includedirs("include")
     add_files("plugin/MYDAT/MYDAT.cpp","plugin_common.cpp","mydat_package_format.cpp","rang_print.cpp")
     -- add_rules("removeAImportLib")
+    -- after_build(function(target)
+    --     import("core.project.task")
+    --     task.run("copy_mydat_lua")
+    -- end)
+task("copylua")
+    set_menu{
+            usage = "xmake copylua",
+            description = "复制拷贝lua文件",
+        }
+    on_run(function ()
+        -- 获取项目目录
+        local project_dir = os.projectdir()
+        -- 获取构建目录
+        local build_dir = "bin"  -- 注意：是 buildir() 不是 builddir()
+        
+        print("项目目录: " .. project_dir)
+        print("构建目录: " .. build_dir)
+        
+        -- 源文件路径
+        local src_mydat = path.join(project_dir, "lua", "MYDAT.lua")
+        local src_test = path.join(project_dir, "lua", "test.lua")
+        
+        -- 目标目录路径
+        local target_lua_dir = path.join(build_dir, "lua")
+        
+        -- 确保目标目录存在
+        if not os.isdir(target_lua_dir) then
+            os.mkdir(target_lua_dir)
+            print("创建目标目录: " .. target_lua_dir)
+        end
+        
+        -- 检查源文件是否存在
+        if os.isfile(src_mydat) then
+            os.cp(src_mydat, target_lua_dir)
+            print("复制 MYDAT.lua: " .. src_mydat .. " -> " .. target_lua_dir)
+        else
+            print("警告: 源文件不存在 - " .. src_mydat)
+        end
+        
+        if os.isfile(src_test) then
+            os.cp(src_test, target_lua_dir)
+            print("复制 test.lua: " .. src_test .. " -> " .. target_lua_dir)
+        else
+            print("警告: 源文件不存在 - " .. src_test)
+        end
+        
+        print("复制完成!")
+    end)
 task("publish")
     set_menu{
         usage = "xmake publish",
         description = "zip publish",
     }
     on_run(function ()
-        import("core.base.option")
         import("utils.archive")
         local platform = os.host()
         local arch = os.arch()
@@ -136,6 +183,22 @@ task("publish")
         archive.archive(zipname, {"bin/*"}, {curdir = "."})
         print("打包完成！")
     end)
+-- todo
+-- task("publish src.zip")
+--     set_menu{
+--         usage = "xmake publishsrc",
+--         description = "zip publish",
+--     }
+--     on_run(function ()
+--         import("core.base.option")
+--         import("utils.archive")
+--         local platform = os.host()
+--         local arch = os.arch()
+--         local zipname = string.format("bin/commonResourceExtractor-%s_%s_%s.zip", version, platform, arch)
+--         print("正在打包到 " .. zipname)
+--         archive.archive(zipname, {"bin/*"}, {curdir = "."})
+--         print("打包完成！")
+--     end)
 --
 -- If you want to known more usage about xmake, please see https://xmake.io
 --
