@@ -1,5 +1,8 @@
 # commonResourceExtractor
 参考了痴汉公贼的crass++解包器程序设计: https://gitee.com/h128/Crass-source
+
+<a href="https://g1rw3jxw2o.k.topthink.com/@z7po88gm2e/minglingxingshiyongshuoming.html">顶想云文档</a>
+
 ## 编译
 1. 安装mingw
 2. 安装xmake
@@ -15,7 +18,9 @@
 commonResourceExtractor.exe [参数]
 commonResourceExtractor -f 指定要转换的单个文件
 commonResourceExtractor -p 指定要批量转换的目录
+commonResourceExtractor -path 指定要批量转换的目录
 commonResourceExtractor -o 指定输出的目录（默认output）
+commonResourceExtractor --output 指定输出的目录（默认output）
 commonResourceExtractor -P 使用特定的插件解包（插件名为源码中注册的插件名，参考 MYDAT插件的第95行std::string pluginName = "MYDAT"）
 commonResourceExtractor --plugin 使用特定的插件解包（插件名为源码中注册的插件名，参考 MYDAT插件的第95行std::string pluginName = "MYDAT"）
 commonResourceExtractor --list 显示所有已安装插件信息
