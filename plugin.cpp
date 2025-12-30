@@ -18,37 +18,22 @@ namespace fs = std::filesystem;
 map<string, ExtensionInfo> g_extensions;
 vector<HMODULE> g_loaded_plugins;
 const char *PLUGIN_DIR = "plugin";
-// 主程序接口函数
 void PluginManager::show_all_loaded_plugins()
 {
-    cout << CMD_DEBUG << "[debug]plugin.cpp:22->已加载的插件列表: " << CMD_RESET << endl;
+    cout << CMD_DEBUG << __FILE__ << ":" << __LINE__ << "[debug]plugin.cpp:22->已加载的插件列表: " << CMD_RESET << endl;
     for (auto it = g_extensions.begin(); it != g_extensions.end(); ++it)
     {
         cout << CMD_DEBUG << "插件: " << it->second.plugin_name << ", 扩展名: " << it->second.extension << ", 句柄: " << it->second.plugin_handle << CMD_RESET << endl;
     }
 }
-// 弃用
-ExtensionInfo *match(std::string fileName)
-{
-    // 初始化时加载所有插件
-    static bool initialized = false;
-    if (!initialized)
-    {
-        // PluginManager::search_plugins(fileName);
-        //  rang_print(CMD_DEBUG, "插件搜索匹配结果（针对: " + std::to_string(searchResult)")
-        initialized = true;
-    }
-    // 匹配文件
-    return PluginManager::match_file(fileName);
-}
 // 重构后的函数 匹配单个封包文件对应的插件
-ExtensionInfo *match2(std::string fileName)
+ExtensionInfo *match_package_plugin(std::string fileName)
 {
     cout << CMD_DEBUG << "[debug]开始匹配文件: " << fileName << CMD_RESET << endl;
     cout << CMD_DEBUG << "[debug]当前注册的扩展名数量: " << g_extensions.size() << CMD_RESET << endl;
     if (g_extensions.empty())
     {
-        cout << CMD_ERROR << "[debug]警告: 全局插件表为空，请先调用load_all_plugins()" << CMD_RESET << endl;
+        cout << CMD_ERROR << __FILE__ << ":" << __LINE__ << "[debug]警告: 全局插件表为空，请先调用load_all_plugins()" << CMD_RESET << endl;
         return nullptr;
     }
     for (auto it = g_extensions.begin(); it != g_extensions.end(); ++it)
@@ -167,9 +152,7 @@ bool PluginManager::extract_file(std::string &packagePath, std::string &outputDi
         int result = info.operation->extract_resource(packagePath, outputDir);
         if (result == PLUGIN_SUCCESS)
         {
-            // rang_print(CMD_SUCCESS,"plugin.cpp:250->资源提取成功");
             cout << CMD_SUCCESS << "资源提取成功" << CMD_RESET << endl;
-            // cout << "资源提取成功" << endl;
             return true;
         }
         else

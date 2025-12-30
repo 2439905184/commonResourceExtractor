@@ -86,7 +86,7 @@ class PluginManager
 };
 // 主程序调用的函数声明
 ExtensionInfo* match(std::string fileName);
-ExtensionInfo* match2(std::string fileName); // 重构后的函数 匹配单个封包文件对应的插件
+ExtensionInfo* match_package_plugin(std::string fileName); // 重构后的函数 匹配单个封包文件对应的插件
 ExtensionInfo* match_dir(std::string dirName);
 
 bool search_plugins(std::string fileName);

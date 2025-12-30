@@ -49,7 +49,7 @@ public:
                           const std::string& dir_path,
                           const std::string& output_dir);
     // 这三个用于指定插件的直接调用
-    bool match_file2(const std::string& full_path, const std::string& file_path);// 直接使用路径
+    bool match_package_plugin(const std::string& full_path, const std::string& file_path);// 直接使用路径
     bool call_single_lua_extract_directory(const std::string& script_path,
                                         const std::string& dir_path,
                                         const std::string& output_dir);

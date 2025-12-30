@@ -188,13 +188,6 @@ void LuaPluginManager::scan_plugins() {
 }
 bool LuaPluginManager::call_function_test(const char* full_path,const std::string& func_name)
 {
-    // 重新加载脚本确保最新
-    // if (luaL_dofile(L,full_path)!= LUA_OK)
-    // {
-    //     std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "重新加载 Lua 脚本失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
-    //     lua_pop(L, 1);
-    //     return false;
-    // }
     int load_result = luaL_loadfile(L,full_path);
     if (load_result != LUA_OK) {
         std::cerr << CMD_ERROR << "加载/编译 Lua 脚本失败: " << full_path 
@@ -409,10 +402,8 @@ bool LuaPluginManager::match_file(const std::string& plugin_name, const std::str
 
     return lua_return;
 }
-// 直接使用路径
-bool LuaPluginManager::match_file2(const std::string& full_path, const std::string& file_path) 
+bool LuaPluginManager::match_package_plugin(const std::string& full_path, const std::string& file_path) 
 {
-    // 重新加载脚本确保最新
     std::cout << CMD_DEBUG << "[debug] match_file2 开始" << CMD_RESET << std::endl;
     std::cout << CMD_DEBUG << "[debug] 脚本路径: " << full_path << CMD_RESET << std::endl;
     std::cout << CMD_DEBUG << "[debug] 文件路径: " << file_path << CMD_RESET << std::endl;
@@ -442,30 +433,6 @@ bool LuaPluginManager::match_file2(const std::string& full_path, const std::stri
         return false;
     }
     std::cout << CMD_DEBUG << "[debug] Lua 脚本加载/编译成功" << CMD_RESET << std::endl;
-    // if (luaL_dofile(L, full_path.c_str())!= LUA_OK)
-    // {
-    //     std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "重新加载 Lua 脚本失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
-    //     // 获取详细的错误信息
-    //     const char* error_msg = lua_tostring(L, -1);
-    //     // std::cerr << CMD_ERROR << "加载Lua脚本失败 (错误码: " << result << ")" << std::endl;
-    //     std::cerr << "错误信息: " << error_msg << std::endl;
-    //     std::cerr << "脚本路径: " << full_path << CMD_RESET << std::endl;
-        
-    //     // 打印栈信息
-    //     std::cerr << CMD_DEBUG << "Lua栈信息:" << CMD_RESET << std::endl;
-    //     int top = lua_gettop(L);
-    //     for (int i = 1; i <= top; i++) {
-    //         int type = lua_type(L, i);
-    //         const char* type_name = lua_typename(L, type);
-    //         std::cerr << "  位置 " << i << ": " << type_name;
-    //         if (type == LUA_TSTRING) {
-    //             std::cerr << " = \"" << lua_tostring(L, i) << "\"";
-    //         }
-    //         std::cerr << std::endl;
-    //     }
-    //     lua_pop(L, 1);
-    //     return false;
-    // }
 
     // 调用match_file函数
     lua_getglobal(L, "match_file");
