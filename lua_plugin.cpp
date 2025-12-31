@@ -250,6 +250,38 @@ void LuaPluginManager::register_c_functions(lua_State* L) {
         std::cout << CMD_ERROR << "[debug] binary_parser 模块为nil，无法注册到preload" << CMD_RESET << std::endl;
     }
     lua_pop(L, 2); // 弹出preload和package表
+    
+    // 同样需要将utils模块添加到package.preload中，以便require可以找到它
+    lua_getglobal(L, "package");
+    lua_getfield(L, -1, "preload");
+    lua_getglobal(L, "utils");
+    if (!lua_isnil(L, -1)) {
+        lua_setfield(L, -2, "utils");  // preload["utils"] = utils
+        std::cout << CMD_DEBUG << "[debug] utils 已注册到 package.preload" << CMD_RESET << std::endl;
+    } else {
+        // 如果utils模块没有作为全局变量存在，我们需要手动加载它
+        std::cout << CMD_DEBUG << "[debug] utils 模块不存在，尝试从文件加载" << CMD_RESET << std::endl;
+        lua_pop(L, 1); // 弹出preload表
+        
+        // 尝试加载utils.lua文件
+        if (luaL_loadfile(L, "lua/utils.lua") == LUA_OK) {
+            if (lua_pcall(L, 0, 1, 0) == LUA_OK) {
+                // 成功加载utils模块，现在将其添加到preload
+                lua_getglobal(L, "package");
+                lua_getfield(L, -1, "preload");
+                lua_pushvalue(L, -3); // 复制utils模块
+                lua_setfield(L, -2, "utils");  // preload["utils"] = utils
+                std::cout << CMD_DEBUG << "[debug] utils 模块已从文件加载并注册到 package.preload" << CMD_RESET << std::endl;
+                lua_pop(L, 2); // 弹出preload和package表
+            } else {
+                std::cout << CMD_ERROR << "[debug] 执行utils.lua失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+                lua_pop(L, 1); // 弹出错误信息
+            }
+        } else {
+            std::cout << CMD_ERROR << "[debug] 加载utils.lua失败: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+            lua_pop(L, 1); // 弹出错误信息
+        }
+    }
 }
 
 LuaPluginManager::LuaPluginManager() : L(nullptr) {}

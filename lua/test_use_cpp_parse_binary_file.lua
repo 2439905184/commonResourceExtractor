@@ -128,10 +128,14 @@ function extract_file(package_path, output_dir)
         local entry, err = pcall(function()
             return binary_parser.parse_at_offset(package_path, "IndexEntry", offset)
         end)
-        
-        if type(entry) == "table" then
+        if not entry then
+            print_debug("[Lua] 读取索引条目失败: ")
+            return false
+        end
+        local actual_entry = err
+        if type(actual_entry) == "table" then
             -- 清理文件名
-            local file_name = entry.file_name
+            local file_name = actual_entry.file_name
             local null_pos = file_name:find("\0")
             if null_pos then
                 file_name = file_name:sub(1, null_pos - 1)
@@ -139,15 +143,15 @@ function extract_file(package_path, output_dir)
             
             table.insert(index_entries, {
                 name = file_name,
-                offset = entry.offset,
-                size = entry.size,
-                checksum = entry.checksum
+                offset = actual_entry.offset,
+                size = actual_entry.size,
+                checksum = actual_entry.checksum
             })
             
             print_debug("  [" .. i .. "] " .. file_name .. 
-                       " (大小: " .. entry.size .. ", 偏移: " .. entry.offset .. ")")
+                       " (大小: " .. actual_entry.size .. ", 偏移: " .. actual_entry.offset .. ")")
         else
-            print_debug("[Lua] 读取索引条目失败: " .. (err or "未知错误"))
+            print_debug("[Lua] 读取索引条目失败: " .. (actual_entry or "未知错误"))
             return false
         end
     end
