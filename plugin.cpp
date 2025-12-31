@@ -123,13 +123,15 @@ int PluginManager::add_extension(struct plugin *plugin,
     // g_extensions[extKey] = info;
     g_extensions[plugin_name] = info;
     string message = "[debug][插件管理器] 注册扩展名: " + extKey;
-    cout << CMD_DEBUG << message << CMD_RESET << endl;
-    if (!info.replace_extension.empty())
+    if(Global::verbose)
     {
-        cout << " -> " << info.replace_extension;
+        cout << CMD_DEBUG << message << CMD_RESET << endl;
+        if (!info.replace_extension.empty())
+        {
+            cout << " -> " << info.replace_extension;
+        }
+        cout << " (flags: " << flags << ")" << endl;
     }
-    cout << " (flags: " << flags << ")" << endl;
-
     return 0;
 }
 // 获得单个插件实例 //extName改pluginName
@@ -332,7 +334,7 @@ map<string, ExtensionInfo> PluginManager::get_all_plugins_g_extensions()
 }
 void PluginManager::load_all_plugins(bool verbose)
 {
-    cout << CMD_DEBUG << "[debug]开始加载插件，目录: " << PLUGIN_DIR << CMD_RESET << endl;
+    if(verbose) cout << CMD_DEBUG << "[debug]开始加载插件，目录: " << PLUGIN_DIR << CMD_RESET << endl;
     if (!fs::exists(PLUGIN_DIR) || !fs::is_directory(PLUGIN_DIR))
     {
         cerr << CMD_ERROR << "插件目录不存在: " << PLUGIN_DIR << CMD_RESET << endl;
@@ -344,19 +346,15 @@ void PluginManager::load_all_plugins(bool verbose)
         {
             string dllPath = entry.path().string();
             string message = "[debug][插件管理器] 找到DLL文件: " + dllPath;
-            if(verbose) cout << message << endl;
-            // rang_print(CMD_DEBUG, message);
-
+            if(verbose) cout << __FILE__ << ":" << __LINE__ << message << endl;
             HMODULE plugin = LoadLibraryA(dllPath.c_str());
             if (plugin)
             {
                 g_loaded_plugins.push_back(plugin);
                 if(verbose) cout << "[debug]DLL加载成功" << endl;
-                // rang_print(CMD_DEBUG, "[debug]DLL加载成功: ");
                 // 获取注册函数
                 register_plugin_t register_func =
                     (register_plugin_t)GetProcAddress(plugin, "register_plugin");
-
                 if (register_func)
                 {
                     // 创建回调结构体

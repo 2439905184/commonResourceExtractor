@@ -260,7 +260,10 @@ int main(int argc, char *argv[])
             std::cout << "=================================" << std::endl;
             return 0; // 显示版本后直接退出
         }
-        
+        if (verbose) {
+            cout << "详细模式已启用" << endl;
+            Global::verbose = true;
+        }
         if(listPlugins) {
             cout << "已安装的插件列表:" << endl;
             pluginManager.show_all_loaded_plugins();
@@ -273,10 +276,7 @@ int main(int argc, char *argv[])
         bool hasPath = app.count("-p") > 0;
        
         
-        if (verbose) {
-            cout << "详细模式已启用" << endl;
-            Global::verbose = true;
-        }
+        
         // 指定特定插件解包
         if(pluginName != "")
         {
