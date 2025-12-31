@@ -156,10 +156,11 @@ task("copylua")
         print("项目目录: " .. project_dir)
         print("构建目录: " .. build_dir)
         
+        local src_utils = path.join(project_dir, "lua", "utils.lua")
         local src_mydat = path.join(project_dir, "lua", "MYDAT.lua")
         local src_test = path.join(project_dir, "lua", "test.lua")
         local src_test_use_cpp_parse_binary_file = path.join(project_dir, "lua", "test_use_cpp_parse_binary_file.lua")
-
+        
         local target_lua_dir = path.join(build_dir, "lua")
         
         -- 确保目标目录存在
@@ -170,6 +171,7 @@ task("copylua")
         
         -- 检查源文件是否存在
         if os.isfile(src_mydat) then
+            os.cp(src_utils, target_lua_dir)
             os.cp(src_mydat, target_lua_dir)
             os.cp(src_test, target_lua_dir)
             os.cp(src_test_use_cpp_parse_binary_file, target_lua_dir)

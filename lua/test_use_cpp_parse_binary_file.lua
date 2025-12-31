@@ -9,7 +9,7 @@ PLUGIN_INFO = {
 
 -- 加载二进制解析器模块
 local binary_parser = require "binary_parser"
-
+local utils = require "utils"
 -- 定义MYDAT文件结构
 local MYDAT_STRUCTURES = {
     -- 文件头结构
@@ -101,16 +101,20 @@ function extract_file(package_path, output_dir)
     local header, err = pcall(function()
         return binary_parser.parse_file(package_path, "PackageHeader")
     end)
-    if type(header) ~= "table" then
-        print_debug("[Lua] 读取文件头失败: " .. (err or "未知错误"))
+    if not header then  -- 修改：检查 header 是否为 true（即是否执行成功）
+        print_debug("[Lua] 读取文件头失败: ")
+        utils.print_table_simple(err)
+        print_debug("[Lua] 或未知错误: ")
         return false
     end
+    -- 现在 header 是 true，实际数据在 err 中，需要重新赋值
+    local actual_header = err
     
     print_debug("[Lua] 文件信息:")
-    print_debug("  魔数: " .. header.magic)
-    print_debug("  版本: " .. header.version)
-    print_debug("  文件数量: " .. header.file_count)
-    print_debug("  索引偏移: " .. header.index_offset)
+    print_debug("  魔数: " .. actual_header.magic)
+    print_debug("  版本: " .. actual_header.version)
+    print_debug("  文件数量: " .. actual_header.file_count)
+    print_debug("  索引偏移: " .. actual_header.index_offset)
     
     -- 2. 读取索引表
     local index_entries = {}
@@ -119,8 +123,8 @@ function extract_file(package_path, output_dir)
     print_debug("[Lua] 索引条目大小: " .. index_size)
     print_debug("[Lua] 开始读取索引表...")
     
-    for i = 1, header.file_count do
-        local offset = header.index_offset + (i - 1) * index_size
+    for i = 1, actual_header.file_count do
+        local offset = actual_header.index_offset + (i - 1) * index_size
         local entry, err = pcall(function()
             return binary_parser.parse_at_offset(package_path, "IndexEntry", offset)
         end)
@@ -235,6 +239,10 @@ end
 -- 初始化插件
 function init_plugin()
     print_debug("[Lua] MYDAT插件已初始化")
+    if not register_structures() then
+        print_debug("[Lua] 注册结构体失败")
+        return false
+    end
     return true
 end
 
