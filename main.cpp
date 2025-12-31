@@ -48,11 +48,11 @@ bool do_extract_with_lua(string &luaScript, bool isFileMode, bool isDirMode, str
     cout << CMD_DEBUG << __FILE__ << ":" << __LINE__ << "[debug]使用 Lua 脚本: " << fullPath << CMD_RESET << endl;    
     if (isFileMode)
     {
-        return pluginManager.call_single_lua_extract_directory(fullPath, fileName, outputDir);
+        return pluginManager.call_single_lua_extract_file(fullPath, fileName, outputDir);
     }
     else if(isDirMode)
     {
-        return pluginManager.call_single_lua_extract_file(fullPath, pathDir, outputDir);
+        return pluginManager.call_single_lua_extract_directory(fullPath, pathDir, outputDir);
     }
 }
 bool do_extract_with_dll(CLI::App& app, bool isFileMode, bool isDirMode, string fileName, string pathDir, string outputDir, PluginManager pluginManager, string pluginName)
