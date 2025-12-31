@@ -291,7 +291,7 @@ int main(int argc, char *argv[])
                     }
                     else
                     {
-                        cout << CMD_ERROR << __FILE__ << __LINE__ << "->[debug]解包失败！" << result << CMD_RESET << endl;
+                        cout << CMD_ERROR << __FILE__ << ":" << __LINE__ << "->[debug]解包失败！" << result << CMD_RESET << endl;
                     }
                 }
                 else if(pluginMode == "dll")
@@ -303,7 +303,7 @@ int main(int argc, char *argv[])
                     }
                     else
                     {
-                        cout << CMD_ERROR << __FILE__ << __LINE__ << "->[debug]解包失败！" << result << CMD_RESET << endl;
+                        cout << CMD_ERROR << __FILE__ << ":" << __LINE__ << "->[debug]解包失败！" << result << CMD_RESET << endl;
                     }
                 }
             }
