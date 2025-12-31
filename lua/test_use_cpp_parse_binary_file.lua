@@ -56,7 +56,9 @@ function register_structures()
     print_debug("[Lua] 注册二进制结构定义...")
     
     for name, struct_def in pairs(MYDAT_STRUCTURES) do
-        local success, err = binary_parser.register_struct(name, struct_def)
+        local success, err = pcall(function()
+            return binary_parser.register_struct(name, struct_def)
+        end)
         if not success then
             print_debug("[Lua] 注册结构失败: " .. name .. " - " .. (err or "未知错误"))
             return false
@@ -72,9 +74,11 @@ function match_file(file_path)
     print_debug("[Lua] 检查文件: " .. file_path)
     
     -- 尝试解析文件头
-    local header, err = binary_parser.parse_file(file_path, "PackageHeader")
+    local header, err = pcall(function()
+        return binary_parser.parse_file(file_path, "PackageHeader")
+    end)
     
-    if header then
+    if type(header) == "table" then
         -- 检查魔数
         if header.magic == "PACK" then
             print_debug("[Lua] 文件匹配成功: PACK格式")
@@ -94,8 +98,10 @@ function extract_file(package_path, output_dir)
     print_debug("[Lua] 提取文件: " .. package_path .. " -> " .. output_dir)
     
     -- 1. 读取文件头
-    local header, err = binary_parser.parse_file(package_path, "PackageHeader")
-    if not header then
+    local header, err = pcall(function()
+        return binary_parser.parse_file(package_path, "PackageHeader")
+    end)
+    if type(header) ~= "table" then
         print_debug("[Lua] 读取文件头失败: " .. (err or "未知错误"))
         return false
     end
@@ -115,9 +121,11 @@ function extract_file(package_path, output_dir)
     
     for i = 1, header.file_count do
         local offset = header.index_offset + (i - 1) * index_size
-        local entry, err = binary_parser.parse_at_offset(package_path, "IndexEntry", offset)
+        local entry, err = pcall(function()
+            return binary_parser.parse_at_offset(package_path, "IndexEntry", offset)
+        end)
         
-        if entry then
+        if type(entry) == "table" then
             -- 清理文件名
             local file_name = entry.file_name
             local null_pos = file_name:find("\0")
@@ -153,7 +161,7 @@ function extract_file(package_path, output_dir)
         -- 创建父目录
         local parent_dir = output_path:match("(.*[/\\])")
         if parent_dir then
-            os.execute('mkdir "' .. parent_dir .. '" 2>nul')
+            os.execute('mkdir "' .. parent_dir .. '" 2>nul || mkdir "' .. parent_dir .. '"')
         end
         
         -- 打开文件并复制数据
@@ -206,47 +214,28 @@ function extract_directory(dir_path, output_dir)
     print_debug("[Lua] 提取目录: " .. dir_path .. " -> " .. output_dir)
     
     -- 遍历目录中的所有.pck文件
-    local dir = io.popen('dir "' .. dir_path .. '" /b')
-    if not dir then
-        print_debug("[Lua] 无法打开目录")
-        return false
-    end
-    
     local success = true
-    for filename in dir:lines() do
-        if filename:match("%.pck$") then
-            local file_path = dir_path .. "/" .. filename
-            local file_output_dir = output_dir .. "/" .. filename:gsub("%.pck$", "")
-            
-            if match_file(file_path) then
-                print_debug("[Lua] 处理文件: " .. filename)
-                if not extract_file(file_path, file_output_dir) then
-                    success = false
-                end
-            else
-                print_debug("[Lua] 跳过不匹配的文件: " .. filename)
+    for file in io.popen('dir "' .. dir_path .. '\\*.pck" /b'):lines() do
+        local file_path = dir_path .. "/" .. file
+        local file_output_dir = output_dir .. "/" .. file:gsub("%.pck$", "")
+        
+        if match_file(file_path) then
+            print_debug("[Lua] 处理文件: " .. file)
+            if not extract_file(file_path, file_output_dir) then
+                success = false
             end
+        else
+            print_debug("[Lua] 跳过不匹配的文件: " .. file)
         end
     end
     
-    dir:close()
     return success
 end
 
 -- 初始化插件
 function init_plugin()
-    print_debug("已加载的包:")
-for k, v in pairs(package.loaded) do
-    print_debug("  ", k, "=", type(v))
-end
-
-    -- if not register_structures() then
-    --     print_debug("[Lua] 插件初始化失败")
-    --     return false
-    -- end
-    
-    -- print_debug("[Lua] MYDAT通用解析器插件已加载")
-    -- return true
+    print_debug("[Lua] MYDAT插件已初始化")
+    return true
 end
 
 -- 主入口
