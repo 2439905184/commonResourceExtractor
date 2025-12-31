@@ -1,5 +1,5 @@
 set_project("commonResourceExtractor")
-set_version("0.7.1")
+set_version("0.8.4")
 -- 设置其他配置变量
 set_configvar("PROJECT_NAME", "commonResourceExtractor")
 set_configvar("PROJECT_DESCRIPTION", "commonResourceExtractor")
@@ -7,7 +7,7 @@ set_configvar("PROJECT_COMPANY", "littlesandbox")
 set_configvar("PROJECT_COPYRIGHT", "Copyright  2025 littlesandbox")
 
 -- 解析版本号
-local version = get_config("version") or "0.7.1"
+local version = get_config("version") or "0.8.4"
 local major, minor, patch = version:match("(%d+)%.(%d+)%.(%d+)")
 
 add_rules("mode.debug", "mode.release")
@@ -23,8 +23,8 @@ rule("version.files")
             ["@PROJECT_NAME@"] = get_config("PROJECT_NAME"),
             ["@PROJECT_VERSION@"] = version,
             ["@PROJECT_VERSION_MAJOR@"] = major or "0",
-            ["@PROJECT_VERSION_MINOR@"] = minor or "7",
-            ["@PROJECT_VERSION_PATCH@"] = patch or "1",
+            ["@PROJECT_VERSION_MINOR@"] = minor or "8",
+            ["@PROJECT_VERSION_PATCH@"] = patch or "4",
             ["@PROJECT_DESCRIPTION@"] = get_config("PROJECT_DESCRIPTION"),
             ["@PROJECT_COMPANY@"] = get_config("PROJECT_COMPANY"),
             ["@PROJECT_COPYRIGHT@"] = get_config("PROJECT_COPYRIGHT"),
