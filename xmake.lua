@@ -84,12 +84,6 @@ target("commonResourceExtractor")
     if is_mode("debug") then
         add_cxflags("-g")
         add_cxflags("-O0")
-        -- AddressSanitizer 配置
-        -- add_cxflags("-fsanitize=address")
-        -- add_cxflags("-fno-omit-frame-pointer")
-        -- add_cxflags("-fno-optimize-sibling-calls")
-        -- add_ldflags("-fsanitize=address")    
-        -- add_links("asan")
     end
     if is_plat("windows") then
         -- add_links("kernel32","psapi")
@@ -125,6 +119,29 @@ target("mydat")
     --     import("core.project.task")
     --     task.run("copy_mydat_lua")
     -- end)
+target("binary_parser")
+    set_kind("shared")
+    set_targetdir("bin")
+    add_includedirs("thirdparty/lua-5.1.5/etc")
+    add_includedirs("thirdparty/lua-5.1.5/src")
+    add_includedirs("include")
+    add_includedirs("include/lua_plugin")
+    add_linkdirs("thirdparty/lua-5.1.5/src")
+    add_links("lua")
+    add_files("src/lua_plugin/binary_parser.cpp")
+    if is_plat("windows") then
+        add_files("src/lua_plugin/binary_parser.def")
+        add_defines("BINARY_PARSER_EXPORTS")
+    end
+    after_build(function (target)
+        local origin_file = path.join(target:targetdir(), "libbinary_parser.dll")
+        local new_file = path.join(target:targetdir(), "binary_parser.dll")        
+        if os.isfile(origin_file) then
+            -- 使用xmake内置的mv函数
+            os.mv(origin_file, new_file)
+            print("已重命名: %s -> %s", origin_file, new_file)
+        end
+    end)
 task("copylua")
     set_menu{
             usage = "xmake copylua",

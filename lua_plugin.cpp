@@ -44,7 +44,182 @@ static int lua_get_file_size(lua_State* L) {
     }
     return 1;
 }
-
+void setup_lua_paths(lua_State* L) {
+    // 设置 package.cpath 让 Lua 能找到 DLL
+    std::string cpath = "./?.dll;./lib/?.dll;./bin/?.dll;";
+    lua_getglobal(L, "package");
+    lua_pushstring(L, cpath.c_str());
+    lua_setfield(L, -2, "cpath");
+    lua_pop(L, 1); // 弹出 package 表
+    std::cout << CMD_DEBUG << "[debug] 已设置 package.cpath: " << cpath << CMD_RESET << std::endl;
+}
+bool load_binary_parser_dll(lua_State* L, const std::string& dll_path) 
+{
+    std::cout << CMD_DEBUG << "[debug] 开始加载 DLL: " << dll_path << CMD_RESET << std::endl;
+    if (!fs::exists(dll_path)) {
+        std::cerr << CMD_ERROR << "DLL 文件不存在: " << dll_path << CMD_RESET << std::endl;
+        
+        // 尝试在常见位置查找
+        std::vector<std::string> possible_paths = {
+            "./binary_parser.dll",
+            "./bin/binary_parser.dll",
+            "./lib/binary_parser.dll",
+            "./libs/binary_parser.dll"
+        };
+        
+        for (const auto& path : possible_paths) {
+            std::cout << CMD_DEBUG << "[debug] 尝试: " << path << CMD_RESET << std::endl;
+            if (fs::exists(path)) {
+                std::cout << CMD_DEBUG << "[debug] 找到 DLL: " << path << CMD_RESET << std::endl;
+                return load_binary_parser_dll(L, path); // 递归调用
+            }
+        }
+        return false;
+    }
+    // 记录文件大小
+    try {
+        auto size = fs::file_size(dll_path);
+        std::cout << CMD_DEBUG << "[debug] DLL 文件大小: " << size << " 字节" << CMD_RESET << std::endl;
+    } catch (...) {
+        std::cout << CMD_DEBUG << "[debug] 无法获取 DLL 文件大小" << CMD_RESET << std::endl;
+    }
+    // 方法1A: 使用 package.loadlib 直接加载
+    lua_getglobal(L, "package");
+    lua_getfield(L, -1, "loadlib");
+    
+    if (lua_iscfunction(L, -1)) {
+        // 压入 DLL 路径和函数名
+        lua_pushstring(L, dll_path.c_str());
+        lua_pushstring(L, "luaopen_binary_parser");
+        
+        // 调用 package.loadlib(dll_path, "luaopen_binary_parser")
+        if (lua_pcall(L, 2, 2, 0) == LUA_OK) {
+            // 返回两个值: 函数和错误信息
+            if (lua_iscfunction(L, -2)) {
+                // 成功获取到函数，现在调用它
+                if (lua_pcall(L, 0, 1, 0) == LUA_OK) {
+                    // 成功加载模块，将其设为全局变量
+                    lua_setglobal(L, "binary_parser");
+                    std::cout << CMD_DEBUG << "[debug] 成功加载 binary_parser DLL 模块" << CMD_RESET << std::endl;
+                    lua_pop(L, 1); // 弹出 nil（错误信息）
+                    lua_pop(L, 2); // 弹出 loadlib 和 package
+                    return true;
+                } else {
+                    std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "调用 luaopen_binary_parser 失败: " 
+                              << lua_tostring(L, -1) << CMD_RESET << std::endl;
+                    lua_pop(L, 1); // 弹出错误信息
+                }
+            } else {
+                const char* error_msg = lua_tostring(L, -1);
+                if (!error_msg) error_msg = "未知错误";
+                std::cerr << CMD_ERROR << "无法从 DLL 获取 luaopen_binary_parser 函数: " 
+                          << error_msg << CMD_RESET << std::endl;
+                std::cerr << CMD_ERROR << "package.loadlib 不是 C 函数" << CMD_RESET << std::endl;
+            }
+            lua_pop(L, 2); // 弹出返回的两个值（函数和错误信息）
+            lua_pop(L, 2); // 弹出 loadlib 和 package
+            return false;
+        } else {
+            std::cerr << CMD_ERROR << "package.loadlib 调用失败: " 
+                      << lua_tostring(L, -1) << CMD_RESET << std::endl;
+            lua_pop(L, 1); // 弹出错误信息
+            lua_pop(L, 2); // 弹出 loadlib 和 package
+            return false;
+        }
+    } else {
+        std::cerr << CMD_ERROR << "package.loadlib 不是 C 函数" << CMD_RESET << std::endl;
+        lua_pop(L, 2); // 弹出 loadlib 和 package
+        return false;
+    }
+    
+    // 不应该执行到这里，但为了完整性添加
+    return false;
+}
+//更优化的版本（增强错误处理和调试信息）：
+/*
+bool load_binary_parser_dll(lua_State* L, const std::string& dll_path) {
+    std::cout << CMD_DEBUG << "[debug] 开始加载 DLL: " << dll_path << CMD_RESET << std::endl;
+    
+    // 记录初始栈大小，便于调试
+    int start_stack = lua_gettop(L);
+    
+    // 方法1A: 使用 package.loadlib 直接加载
+    lua_getglobal(L, "package");
+    if (!lua_istable(L, -1)) {
+        std::cerr << CMD_ERROR << "全局变量 package 不是表" << CMD_RESET << std::endl;
+        lua_pop(L, 1); // 弹出 package
+        return false;
+    }
+    
+    lua_getfield(L, -1, "loadlib");
+    
+    if (!lua_iscfunction(L, -1)) {
+        std::cerr << CMD_ERROR << "package.loadlib 不是 C 函数" << CMD_RESET << std::endl;
+        lua_pop(L, 2); // 弹出 loadlib 和 package
+        return false;
+    }
+    
+    // 压入 DLL 路径和函数名
+    lua_pushstring(L, dll_path.c_str());
+    lua_pushstring(L, "luaopen_binary_parser");
+    
+    // 调用 package.loadlib(dll_path, "luaopen_binary_parser")
+    if (lua_pcall(L, 2, 2, 0) != LUA_OK) {
+        std::cerr << CMD_ERROR << "package.loadlib 调用失败: " 
+                  << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        lua_pop(L, 1); // 弹出错误信息
+        lua_pop(L, 2); // 弹出 loadlib 和 package
+        return false;
+    }
+    
+    // loadlib 返回两个值: 函数和错误信息
+    // 栈顶: -1 = 错误信息, -2 = 加载器函数
+    
+    if (lua_iscfunction(L, -2)) {
+        // 成功获取到加载器函数
+        // 调用加载器函数来注册模块
+        if (lua_pcall(L, 0, 1, 0) != LUA_OK) {
+            std::cerr << CMD_ERROR << "调用 luaopen_binary_parser 失败: " 
+                      << lua_tostring(L, -1) << CMD_RESET << std::endl;
+            lua_pop(L, 1); // 弹出错误信息
+            lua_pop(L, 3); // 弹出错误信息、加载器函数、package
+            return false;
+        }
+        
+        // 成功! 栈顶是模块表
+        // 将其设为全局变量 "binary_parser"
+        lua_setglobal(L, "binary_parser");
+        std::cout << CMD_DEBUG << "[debug] 成功加载 binary_parser DLL 模块" << CMD_RESET << std::endl;
+        
+        // 清理栈: 弹出 nil (错误信息) 和加载器函数
+        lua_pop(L, 2);
+        
+        // 最后弹出 package 表
+        lua_pop(L, 1);
+        
+        // 验证栈平衡
+        int end_stack = lua_gettop(L);
+        if (end_stack != start_stack) {
+            std::cout << CMD_DEBUG << "[debug] 栈不平衡: 开始=" << start_stack 
+                      << ", 结束=" << end_stack << CMD_RESET << std::endl;
+        }
+        
+        return true;
+    } else {
+        // 加载失败
+        const char* error_msg = lua_tostring(L, -1);
+        if (!error_msg) error_msg = "未知错误";
+        
+        std::cerr << CMD_ERROR << "无法从 DLL 获取 luaopen_binary_parser 函数: " 
+                  << error_msg << CMD_RESET << std::endl;
+        
+        // 清理栈
+        lua_pop(L, 4); // 弹出错误信息、nil、loadlib、package
+        
+        return false;
+    }
+}
+*/
 void LuaPluginManager::register_c_functions(lua_State* L) {
     // 注册全局函数
     lua_register(L, "print_debug", lua_print_debug);
@@ -54,10 +229,13 @@ void LuaPluginManager::register_c_functions(lua_State* L) {
     
     // 打开标准库
     luaL_openlibs(L);
-
+    char buffer[1024];
+    GetCurrentDirectoryA(sizeof(buffer), buffer);
+    std::cout << CMD_DEBUG << "[debug] 当前工作目录: " << buffer << CMD_RESET << std::endl;
+    load_binary_parser_dll(L,"binary_parser.dll");
+    setup_lua_paths(L);
     // 设置 Lua 模块搜索路径
     // std::string lua_path = "lua/?.lua;lua/?/init.lua;";
-    
     // // 设置 package.path
     // lua_getglobal(L, "package");
     // lua_pushstring(L, lua_path.c_str());
@@ -246,9 +424,9 @@ bool LuaPluginManager::call_single_lua_function(const std::string& script_path,c
     }
     int exec_result = lua_pcall(L, 0, 0, 0);
     if (exec_result != LUA_OK) {
-        std::cerr << CMD_ERROR << "执行 Lua 脚本失败: " << script_path 
-                  << "\n错误码: " << exec_result 
-                  << "\n错误信息: " << lua_tostring(L, -1) << CMD_RESET << std::endl;
+        std::cerr << CMD_ERROR << __FILE__ << ":" << __LINE__ << "->执行 Lua 脚本失败: " << script_path << CMD_RESET << std::endl;
+        std::cerr << CMD_ERROR << "错误码:" << exec_result << CMD_RESET << std::endl; 
+        std::cerr << CMD_ERROR << "错误信息: " << lua_tostring(L,-1) << CMD_RESET << std::endl;
         lua_pop(L, 1);  // 弹出错误信息
         return false;
     }
