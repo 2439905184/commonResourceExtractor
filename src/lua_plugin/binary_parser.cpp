@@ -659,12 +659,260 @@ static int lua_get_struct_size(lua_State* L) {
     return 1;
 }
 
+typedef char buffer;
+// 适用于灵活场景的读取解析（即lua自定义标准c/cpp数据类型，然后输入数据个数，获得二进制数据并返回）
+static int lua_get_bytes(lua_State* L)
+{
+    const char* file_path = luaL_checkstring(L, 1);
+    const char* data_type = luaL_checkstring(L, 2);
+    lua_Integer number = luaL_checkinteger(L, 3);
+    
+    FILE* file = fopen(file_path, "rb");
+    if (!file) {
+        lua_pushnil(L);
+        lua_pushstring(L, "无法打开文件");
+        return 2; // 返回两个值：nil和错误信息
+    }
+    
+    char* buffer = nullptr;
+    size_t buffer_size = 0;
+    size_t element_size = 0;
+    
+    if(strcmp(data_type,"bytes")==0)
+    {
+        buffer_size = number;
+        element_size = 1;
+        buffer = (char*)malloc(buffer_size);
+        if(fread(buffer, 1, buffer_size, file) != buffer_size) {
+            free(buffer);
+            fclose(file);
+            lua_pushnil(L);
+            lua_pushstring(L, "读取字节失败");
+            return 2;
+        }
+    }
+    else if (strcmp(data_type,"uint8")==0)
+    {
+        buffer_size = number * sizeof(uint8_t);
+        element_size = sizeof(uint8_t);
+        buffer = (char*)malloc(buffer_size);
+        if(fread(buffer, sizeof(uint8_t), number, file) != number) {
+            free(buffer);
+            fclose(file);
+            lua_pushnil(L);
+            lua_pushstring(L, "读取uint8失败");
+            return 2;
+        }
+    }
+    else if (strcmp(data_type,"uint16")==0)
+    {
+        buffer_size = number * sizeof(uint16_t);
+        element_size = sizeof(uint16_t);
+        buffer = (char*)malloc(buffer_size);
+        if(fread(buffer, sizeof(uint16_t), number, file) != number) {
+            free(buffer);
+            fclose(file);
+            lua_pushnil(L);
+            lua_pushstring(L, "读取uint16失败");
+            return 2;
+        }
+    }
+    else if (strcmp(data_type,"uint32")==0)
+    {
+        buffer_size = number * sizeof(uint32_t);
+        element_size = sizeof(uint32_t);
+        buffer = (char*)malloc(buffer_size);
+        if(fread(buffer, sizeof(uint32_t), number, file) != number) {
+            free(buffer);
+            fclose(file);
+            lua_pushnil(L);
+            lua_pushstring(L, "读取uint32失败");
+            return 2;
+        }
+    }
+    else if (strcmp(data_type,"uint64")==0)
+    {
+        buffer_size = number * sizeof(uint64_t);
+        element_size = sizeof(uint64_t);
+        buffer = (char*)malloc(buffer_size);
+        if(fread(buffer, sizeof(uint64_t), number, file) != number) {
+            free(buffer);
+            fclose(file);
+            lua_pushnil(L);
+            lua_pushstring(L, "读取uint64失败");
+            return 2;
+        }
+    }
+    else
+    {
+        fclose(file);
+        lua_pushnil(L);
+        lua_pushstring(L, "不支持的数据类型");
+        return 2;
+    }
+    
+    // 将二进制数据作为字符串返回给Lua
+    lua_pushlstring(L, buffer, buffer_size);
+    free(buffer);
+    fclose(file);
+    return 1; // 返回读取的数据
+}
+
+// Lua辅助函数：在指定位置读取二进制数据
+static int lua_read_at_offset(lua_State* L)
+{
+    const char* file_path = luaL_checkstring(L, 1);
+    const char* data_type = luaL_checkstring(L, 2);
+    lua_Integer number = luaL_checkinteger(L, 3);
+    lua_Integer offset = luaL_checkinteger(L, 4);
+    
+    FILE* file = fopen(file_path, "rb");
+    if (!file) {
+        lua_pushnil(L);
+        lua_pushstring(L, "无法打开文件");
+        return 2;
+    }
+    
+    // 跳转到指定偏移
+    if(fseek(file, offset, SEEK_SET) != 0) {
+        fclose(file);
+        lua_pushnil(L);
+        lua_pushstring(L, "跳转到指定偏移失败");
+        return 2;
+    }
+    
+    char* buffer = nullptr;
+    size_t buffer_size = 0;
+    size_t element_size = 0;
+    
+    if(strcmp(data_type,"bytes")==0)
+    {
+        buffer_size = number;
+        element_size = 1;
+        buffer = (char*)malloc(buffer_size);
+        if(fread(buffer, 1, buffer_size, file) != buffer_size) {
+            free(buffer);
+            fclose(file);
+            lua_pushnil(L);
+            lua_pushstring(L, "读取字节失败");
+            return 2;
+        }
+    }
+    else if (strcmp(data_type,"uint8")==0)
+    {
+        buffer_size = number * sizeof(uint8_t);
+        element_size = sizeof(uint8_t);
+        buffer = (char*)malloc(buffer_size);
+        if(fread(buffer, sizeof(uint8_t), number, file) != number) {
+            free(buffer);
+            fclose(file);
+            lua_pushnil(L);
+            lua_pushstring(L, "读取uint8失败");
+            return 2;
+        }
+    }
+    else if (strcmp(data_type,"uint16")==0)
+    {
+        buffer_size = number * sizeof(uint16_t);
+        element_size = sizeof(uint16_t);
+        buffer = (char*)malloc(buffer_size);
+        if(fread(buffer, sizeof(uint16_t), number, file) != number) {
+            free(buffer);
+            fclose(file);
+            lua_pushnil(L);
+            lua_pushstring(L, "读取uint16失败");
+            return 2;
+        }
+    }
+    else if (strcmp(data_type,"uint32")==0)
+    {
+        buffer_size = number * sizeof(uint32_t);
+        element_size = sizeof(uint32_t);
+        buffer = (char*)malloc(buffer_size);
+        if(fread(buffer, sizeof(uint32_t), number, file) != number) {
+            free(buffer);
+            fclose(file);
+            lua_pushnil(L);
+            lua_pushstring(L, "读取uint32失败");
+            return 2;
+        }
+    }
+    else if (strcmp(data_type,"uint64")==0)
+    {
+        buffer_size = number * sizeof(uint64_t);
+        element_size = sizeof(uint64_t);
+        buffer = (char*)malloc(buffer_size);
+        if(fread(buffer, sizeof(uint64_t), number, file) != number) {
+            free(buffer);
+            fclose(file);
+            lua_pushnil(L);
+            lua_pushstring(L, "读取uint64失败");
+            return 2;
+        }
+    }
+    else
+    {
+        fclose(file);
+        lua_pushnil(L);
+        lua_pushstring(L, "不支持的数据类型");
+        return 2;
+    }
+    
+    // 将二进制数据作为字符串返回给Lua
+    lua_pushlstring(L, buffer, buffer_size);
+    free(buffer);
+    fclose(file);
+    return 1;
+}
+
+// 用于在指定位置写入数据（如果需要）
+void lua_fseek(lua_State* L)
+{
+    const char* file_path = luaL_checkstring(L, 1);
+    lua_Integer offset = luaL_checkinteger(L, 2);
+    const char* mode = luaL_optstring(L, 3, "set"); // 默认为set模式
+    
+    FILE* file = fopen(file_path, "r+b"); // 以读写模式打开
+    if (!file) {
+        lua_pushboolean(L, 0);
+        lua_pushstring(L, "无法打开文件");
+        return;
+    }
+    
+    int whence;
+    if (strcmp(mode, "set") == 0) {
+        whence = SEEK_SET;
+    } else if (strcmp(mode, "cur") == 0) {
+        whence = SEEK_CUR;
+    } else if (strcmp(mode, "end") == 0) {
+        whence = SEEK_END;
+    } else {
+        fclose(file);
+        lua_pushboolean(L, 0);
+        lua_pushstring(L, "无效的定位模式，应为 'set', 'cur', 或 'end'");
+        return;
+    }
+    
+    if (fseek(file, offset, whence) != 0) {
+        fclose(file);
+        lua_pushboolean(L, 0);
+        lua_pushstring(L, "定位失败");
+        return;
+    }
+    
+    fclose(file);
+    lua_pushboolean(L, 1);
+    return;
+}
+
 // 模块函数表
 static const luaL_Reg binary_parser_functions[] = {
     {"register_struct", lua_register_struct},
     {"parse_file", lua_parse_file},
     {"parse_at_offset", lua_parse_at_offset},
     {"get_struct_size", lua_get_struct_size},
+    {"get_bytes", lua_get_bytes},          // 添加新函数
+    {"read_at_offset", lua_read_at_offset}, // 添加新函数
     {NULL, NULL}
 };
 
