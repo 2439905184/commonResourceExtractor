@@ -53,3 +53,11 @@ struct plugin_ext_operation
     void (*release)(std::ifstream fin);                                       /* 释放相关资源 */
 };
 ```
+## 关于lua插件开发
+1. 参考lua/MYDAT.lua
+2. 参考lua/test_use_cpp_parse_binary_file.lua
+## 关于lua插件的内置二进制文件处理模块
+1. 参考src/lua_plugin/binary_parser.cpp
+在lua用表定义二进制文件结构，然后调用binary_parser的函数进行解包
+
+<b style="color:red">对于更加细节的处理优先推荐开发和使用dll插件，lua插件适用于快速开发(但是没有dll插件那么功能强大)</b>
